@@ -75,11 +75,11 @@ started, so they have no test entries yet.
 | 40 | Fix TaskRunner Mark Complete passing false status (now passes true) and FileDetail keep completed task in parent state; task completion now persists | `TaskRunner.tsx`, `FileDetail.tsx` | Done — tsc/esbuild clean | Done — 6/6 Spousal tasks persisted in DB (SP7) | Also ported to C side branch (d8d1715). |
 
 
-|| 41 | Spousal PDF form filling (IMM 1344 + IMM 5532) client-side: XFA datasets XML filler (pdf-lib), section-aware answer adapter, versioned manifest with template SHA-256 verification + missing-path errors, declarative mappings for both forms, admin panel with per-form Download filled PDF buttons | `src/pages/immigrationAccelerator/pdfForms/*`, `SpousalPdfForms.tsx`, `FileDetail.tsx`, `immigration.css`, `public/forms/spousal/*` | Done — tsc clean; vite build clean; Node fill test 45 assignments IMM 1344 + 86 IMM 5532 with 0 missing paths; PureField flatten + pypdf text check confirms values render on correct pages | Pending — deployed test | Templates pinned by version + hash; README documents update procedure. |
+|| 41 | Spousal PDF form filling (IMM 1344 + IMM 5532) client-side: XFA datasets XML filler (pdf-lib), section-aware answer adapter, versioned manifest with template SHA-256 verification + missing-path errors, declarative mappings for both forms, admin panel with per-form Download filled PDF buttons | `src/pages/immigrationAccelerator/pdfForms/*`, `SpousalPdfForms.tsx`, `FileDetail.tsx`, `immigration.css`, `public/forms/spousal/*` | Done — tsc clean; vite build clean; Node fill test 45 assignments IMM 1344 + 86 IMM 5532 with 0 missing paths; PureField flatten + pypdf text check confirms values render on correct pages | Done — deployed: panel rendered, both form downloads succeeded; IMM 1344 45 fields, IMM 5532 8 fields; downloaded IMM 1344 flattened and address verified | Templates pinned by version + hash; README documents update procedure. |
 
 
 
-|| 42 | Sponsor address changed to structured categories (P.O. box, apt/unit, street number, street name, city/town, province/state, postal code, country) in Spousal intake; IMM 1344 mapping now fills both mailing and residential address blocks with IRCC country/province LOV codes and legacy `current_address` fallback | `questionsRegistry.ts`, `blueprints.ts`, `pdfForms/mappings/imm1344.ts`, `pdfForms/README.md` | Done — tsc clean; `sponsor_personal_info` has 8 structured fields and no `current_address`; IMM 1344 fill test 59 assignments, 0 missing paths; PureField flatten confirms PO Box/Unit/Street/City/Country/ON/Postal in both mailing and residential blocks | Pending — deployed test | Sponsor address structured; PA `current_address` unchanged. |
+|| 42 | Sponsor address changed to structured categories (P.O. box, apt/unit, street number, street name, city/town, province/state, postal code, country) in Spousal intake; IMM 1344 mapping now fills both mailing and residential address blocks with IRCC country/province LOV codes and legacy `current_address` fallback | `questionsRegistry.ts`, `blueprints.ts`, `pdfForms/mappings/imm1344.ts`, `pdfForms/README.md` | Done — tsc clean; `sponsor_personal_info` has 8 structured fields and no `current_address`; IMM 1344 fill test 59 assignments, 0 missing paths; PureField flatten confirms PO Box/Unit/Street/City/Country/ON/Postal in both mailing and residential blocks | Done — deployed: intake shows all 8 structured labels; downloaded IMM 1344 shows PO Box 42 / Unit 5 / 123 / Main St / Brampton / Canada / ON / L6X 1A1 in mailing + residential blocks | Sponsor address structured; PA `current_address` unchanged. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -202,3 +202,17 @@ Verified automatically on deployed dev:
 - Intake save-failure banner: simulated update-public-form 500 shows `Could not save: Simulated save failure for test`, footer `Save failed`, button stays `Save Progress`; restoring fetch and saving shows `Last saved at ...` and clears banner.
 - TaskRunner bug found and fixed (962a7f1): Mark Complete previously sent `is_completed: false`; after fix clicked all 6 Spousal tasks -> UI 6/6 Completed, queue clear, API `get-file-detail` shows all 6 is_completed true.
 - create-file rollback logic verified with esbuild + mocked Supabase: simulated tasks insert failure returns 500 detailed error and deletes tasks, documents, client_forms, files in order for FILE123.
+
+
+## Deployed dev test run — 2026-12-29 18:45 local (PDF forms + structured address)
+
+Environment: https://resumeg.netlify.app (bundle `index-qHqg0JLC.js`; deploy `ready` for commit `2b90825`).
+Test record: `TEST Hermes SP8 PDF 2b90825` — id `131f2079-ff4f-4523-86c5-161e5320fcde`, token `97c1b155-97a0-41e2-855e-8eaf90577c20` (Inland, created via deployed create-file API, answers seeded via update-public-form API).
+
+Verified automatically:
+- create-file produced `sponsor_personal_info` with the 8 structured sponsor address fields (`sponsor_address_po_box` … `sponsor_address_country`) and no legacy `current_address` in the Sponsor section; PA `current_address` remains unchanged.
+- Public client intake rendered all 8 sponsor address labels: P.O. Box, Apt / Unit, Street Number, Street Name, City / Town, Province / State, Postal Code / ZIP, Country.
+- Admin FileDetail rendered Fillable PDF Forms panel with IMM 1344 (09-2024) and IMM 5532 (02-2021) cards; template hash check passed.
+- Browser download (CDP download capture): IMM 1344 downloaded with `45 populated fields`; IMM 5532 downloaded with `8 populated fields`; files saved successfully to disk.
+- Downloaded IMM 1344 flattened via PureField + pypdf: page 2 Sponsor Contact Information shows mailing and residential blocks with P.O. Box `PO Box 42`, Apt/Unit `Unit 5`, Street no. `123`, Street name `Main St`, City/Town `Brampton`, Country `Canada` (LOV 511), Province/State `ON` (LOV 06), Postal code `L6X 1A1`; SameAsMailingIndicator set to Yes. Signatures/legal declarations remain blank.
+- Legacy files without structured fields keep the `current_address` → Streetname fallback path in the IMM 1344 mapping.
