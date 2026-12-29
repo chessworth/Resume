@@ -212,6 +212,12 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
       "Within the past two years, have you or a family member had tuberculosis or been in close contact with someone who has?",
     type: "boolean",
   },
+  bg_medical_condition: {
+    id: "bg_medical_condition",
+    label:
+      "Do you have any physical or mental disorder that would require social and/or health services, other than medication, during a stay in Canada?",
+    type: "boolean",
+  },
   bg_overstay_unauth_work: {
     id: "bg_overstay_unauth_work",
     label:
@@ -227,6 +233,24 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   bg_previously_applied_canada: {
     id: "bg_previously_applied_canada",
     label: "Have you previously applied to enter or remain in Canada?",
+    type: "boolean",
+  },
+  bg_criminal_offence: {
+    id: "bg_criminal_offence",
+    label:
+      "Have you ever committed, been arrested for, been charged with, or convicted of any criminal offence in any country or territory?",
+    type: "boolean",
+  },
+  bg_military_service: {
+    id: "bg_military_service",
+    label:
+      "Did you serve in any military, militia, or civil defense unit or serve in a security organization or police force (including non-obligatory national service, reserve, or volunteer units)?",
+    type: "boolean",
+  },
+  bg_political_organization: {
+    id: "bg_political_organization",
+    label:
+      "Are you or have you ever been a member or associated with any political party, or other group or organization which has engaged in or advocated violence to achieving a political or religious objective, or which has been associated with criminal activity at any time?",
     type: "boolean",
   },
   bg_ill_treatment: {
@@ -415,6 +439,13 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     label: "Occupation/Activity",
     type: "text",
   },
+  hist_city: { id: "hist_city", label: "City", type: "text" },
+  hist_status: {
+    id: "hist_status",
+    label: "Status (Student / Worker / Citizen)",
+    type: "select",
+    options: ["Student", "Worker", "Citizen"],
+  },
   hist_institution: {
     id: "hist_institution",
     label: "Institution/School/Employer",
@@ -423,8 +454,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   hist_address: { id: "hist_address", label: "Address", type: "text" },
 
   // Address History
-  addr_from: { id: "addr_from", label: "From (YYYY-MM)", type: "text" },
-  addr_to: { id: "addr_to", label: "To (YYYY-MM)", type: "text" },
+  addr_from: { id: "addr_from", label: "From (DD MM YY)", type: "text" },
+  addr_to: { id: "addr_to", label: "To (DD MM YY)", type: "text" },
   addr_location: {
     id: "addr_location",
     label: "Where lived / Address",
@@ -534,6 +565,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
       "hist_from",
       "hist_to",
       "hist_occupation",
+      "hist_city",
+      "hist_status",
       "hist_institution",
       "hist_address",
     ],

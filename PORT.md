@@ -37,3 +37,55 @@ No component changes are needed: C's `ClientIntake.js` already renders `number`,
       answers will not match the new select options and need normalizing first.
 - [ ] After syncing, diff the two registry files (ignoring TS syntax/comments) and
       create a test file of each type in prod to confirm inputs render correctly.
+
+## 3. Express Entry form sync (B → C)
+
+Files in B: `netlify/functions/questionsRegistry.ts`, `netlify/functions/blueprints.ts`
+Files in C: `src/utils/immigration/questionsRegistry.js`, `src/utils/immigration/blueprints.js`
+
+### Registry additions / edits (C)
+
+- [ ] Add 4 boolean background questions with the exact B labels:
+      `bg_medical_condition`, `bg_criminal_offence`, `bg_military_service`,
+      `bg_political_organization`.
+- [ ] Add `hist_city` (`text`, label `City`) and `hist_status`
+      (`select`, label `Status (Student / Worker / Citizen)`,
+      options `Student`, `Worker`, `Citizen`).
+- [ ] Add `hist_city` and `hist_status` to
+      `personal_history_10_years_repeater.subQuestionKeys` (order:
+      `hist_from`, `hist_to`, `hist_occupation`, `hist_city`, `hist_status`,
+      `hist_institution`, `hist_address`).
+- [ ] Change `addr_from` / `addr_to` labels from `From (YYYY-MM)` / `To (YYYY-MM)`
+      to `From (DD MM YY)` / `To (DD MM YY)`.
+
+### Express Entry blueprint (C `blueprints.js`)
+
+- [ ] Add `height` and `eye_color` to `ee_personal_info.questionKeys`.
+- [ ] Remove default sections `ee_education_history` and `ee_work_history`
+      (covered by the 10-year personal history). Registry questions for them may
+      stay in the registry, unused.
+- [ ] Remove optional section `ee_canadian_relative` (Relatives in Canada).
+      `ee_spousal_form` remains (optional/inactive).
+- [ ] Add default sections:
+      - `ee_family_info` — "Express Entry: Family Information" — `family_members_repeater`
+      - `ee_personal_history` — "Express Entry: Past Ten Years History" — `personal_history_10_years_repeater`
+      - `ee_travel_history` — "Express Entry: Trips Outside Country" — `travel_history_repeater`
+      - `ee_address_history` — "Express Entry: Address History" — `address_history_repeater`
+      - `ee_background` — "Express Entry: Background Declarations" — in order:
+        `bg_tuberculosis`, `bg_medical_condition`, `bg_overstay_unauth_work`,
+        `bg_refused_visa_denied_entry`, `bg_previously_applied_canada`,
+        `bg_criminal_offence`, `bg_military_service`, `bg_political_organization`,
+        `bg_ill_treatment`, `bg_explanation`
+- [ ] Documents: update to the 17-item list from B:
+      add Digital photo (50 mm x 70 mm), Proof of financial resource (Bank Portfolio),
+      Pay slips/Notice of Assessment and T4s, Education Documents (Diploma and Degree
+      Certificate), Official Transcripts for Education, Police Clearance RCMP and PCC,
+      Proof of upfront medical exam, Proof of permanent residency for family member in
+      Canada (optional), Proof of relationship for family member in Canada (optional);
+      change `Job Letter` to `Job Letter / Experience Letters` with description
+      "Experience letters from all jobs claimed (Indian and Canadian)."
+- [ ] Caveat: existing prod EE client files keep their old sections (no family,
+      history, background; still showing education/work). Decide whether to migrate
+      existing `client_forms.sections` or leave existing files alone.
+- [ ] Dev UI test after deploy: create a new Express Entry file and walk the whole
+      intake form, confirming the new sections/repeaters/checklist appear.

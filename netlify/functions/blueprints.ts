@@ -417,6 +417,11 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
   "Express Entry": {
     documents: [
       {
+        label: "Digital photo (50 mm x 70 mm)",
+        category: "required",
+        description: "50 mm x 70 mm photo meeting IRCC specifications.",
+      },
+      {
         label: "Copy of passport",
         category: "required",
         description: "Front, all used, and Last page.",
@@ -433,9 +438,9 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
           "Driver’s License, Aadhaar Card, National Identity Card, etc.",
       },
       {
-        label: "Job Letter",
+        label: "Proof of financial resource (Bank Portfolio)",
         category: "required",
-        description: "Employment letter to verify your stated details.",
+        description: "Bank portfolio / proof of funds.",
       },
       {
         label: "IELTS or CELPIP Certificate",
@@ -443,9 +448,52 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
         description: "Valid official English language exam results.",
       },
       {
+        label: "Job Letter / Experience Letters",
+        category: "required",
+        description:
+          "Experience letters from all jobs claimed (Indian and Canadian).",
+      },
+      {
+        label: "Pay slips, Notice of Assessment and T4s",
+        category: "required",
+        description: "For all work experience claimed.",
+      },
+      {
+        label: "Education Documents (Diploma and Degree Certificate)",
+        category: "required",
+        description: "Diploma and degree certificate.",
+      },
+      {
+        label: "Official Transcripts for Education",
+        category: "required",
+        description: "Canadian and back-home education.",
+      },
+      {
         label: "WES Evaluation Certificate",
         category: "optional",
         description: "Required only if study was completed outside of Canada.",
+      },
+      {
+        label: "Police Clearance RCMP and PCC",
+        category: "required",
+        description:
+          "RCMP and PCC from countries where you lived after age 18 or for more than 6 months.",
+      },
+      {
+        label: "Proof of upfront medical exam",
+        category: "required",
+        description: "Proof of upfront medical exam (old medical can be provided).",
+      },
+      {
+        label: "Proof of permanent residency for family member in Canada",
+        category: "optional",
+        description:
+          "PR Card, citizenship proof and address proof (NOA, utility bill & license).",
+      },
+      {
+        label: "Proof of relationship for family member in Canada",
+        category: "optional",
+        description: "Birth certificate for both or passport copies for both.",
       },
       {
         label: "LMIA Approval",
@@ -482,7 +530,9 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
             "any_other_name",
             "gender",
             "date_of_birth",
-            "place_of_birth", // Reused "Place of birth" for City of Birth
+            "place_of_birth",
+            "height",
+            "eye_color",
             "marital_status",
             "marriage_date",
             "passport_num",
@@ -499,7 +549,7 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
           is_active: true,
           questionKeys: [
             "phone_number",
-            "native_language", // Reused "Native language" for Mother tongue
+            "native_language",
             "current_address",
             "email_address",
           ],
@@ -521,16 +571,45 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
           ],
         },
         {
-          id: "ee_education_history",
-          title: "Express Entry: Education History",
+          id: "ee_family_info",
+          title: "Express Entry: Family Information",
           is_active: true,
-          questionKeys: ["ee_education_repeater"],
+          questionKeys: ["family_members_repeater"],
         },
         {
-          id: "ee_work_history",
-          title: "Express Entry: Work History",
+          id: "ee_personal_history",
+          title: "Express Entry: Past Ten Years History",
           is_active: true,
-          questionKeys: ["ee_work_history_repeater"],
+          questionKeys: ["personal_history_10_years_repeater"],
+        },
+        {
+          id: "ee_travel_history",
+          title: "Express Entry: Trips Outside Country",
+          is_active: true,
+          questionKeys: ["travel_history_repeater"],
+        },
+        {
+          id: "ee_address_history",
+          title: "Express Entry: Address History",
+          is_active: true,
+          questionKeys: ["address_history_repeater"],
+        },
+        {
+          id: "ee_background",
+          title: "Express Entry: Background Declarations",
+          is_active: true,
+          questionKeys: [
+            "bg_tuberculosis",
+            "bg_medical_condition",
+            "bg_overstay_unauth_work",
+            "bg_refused_visa_denied_entry",
+            "bg_previously_applied_canada",
+            "bg_criminal_offence",
+            "bg_military_service",
+            "bg_political_organization",
+            "bg_ill_treatment",
+            "bg_explanation",
+          ],
         },
       ],
       optionalSections: [
@@ -542,15 +621,6 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
             "spouse_first_name",
             "spouse_last_name",
             "marriage_date",
-          ],
-        },
-        {
-          id: "ee_canadian_relative",
-          title: "Relatives in Canada",
-          is_active: false,
-          questionKeys: [
-            "has_canadian_relative",
-            "relatives_in_canada_repeater",
           ],
         },
       ],
