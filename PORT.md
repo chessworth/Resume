@@ -217,3 +217,39 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] B fixed `handleRemoveDocument` state bug in DocumentChecklist (`setDocs(updatedDocuments)` instead of spreading array into object); C already had this fix.
 - [ ] C `blueprints.js`: add descriptions to every document lacking one (B now has descriptions for all documents across PGWP, Study Permit, Visitor Visa, Super Visa, Spousal, Inland, Outland, Express Entry).
 - [ ] Documents table has NO description column: do NOT insert description in `create-file` (B reverted that). Instead add new helper `documentDescriptions.ts` (`attachDocumentDescriptions(docs, fileType)`) and use it in `get-file-detail.js` and `get-public-form.js` to enrich docs with the blueprint short explanation by label; unknown/custom docs fall back to `Please provide this document.` in the pending message.
+
+
+## 9. Conditional fields, documents, and conditional required rules (B → C)
+
+- [ ] Copy B's new `src/pages/immigrationAccelerator/formRules.ts` to C. Exports: `getAnswers`, `isAnswerPresent`, `isFieldVisible`, `isFieldRequired`, `isSubFieldRequired`, `isDocumentVisible`, `collectChronologyIssues`, `collectCrossFieldIssues`, `normalizeDateAnswers`.
+- [ ] B conditionals:
+      - `previous_marriages_repeater` hidden unless matching `pa_previously_married` / `sponsor_previously_married` is true; required (at least one entry, all subfields required) when true.
+      - `dependents_repeater` hidden/required by `has_dependents`; `sponsored_others_repeater` by `has_sponsored_others`.
+      - Visa refusal detail fields (`visa_rejection_country`, `_type`, `_date`, `_reason`, `visa_rejection_details`) hidden/required when `has_visa_rejections` true.
+      - `bg_explanation` hidden/required when any EE background boolean is true.
+      - Conditional documents: Divorce Certificate / Death Certificate - Previous Spouse visible only if PA or Sponsor previously married; IMM 5604, non-accompanying parent ID, custody/court docs, death certificate other parent, dependency proof, adoption papers visible only if `has_dependents` or `has_sponsored_others` true.
+- [ ] C `ClientIntake.js` + `FileDetail.js` + `DocumentChecklist.js` + `ClientDocumentChecklist.js`: filter fields/sections/docs with `isFieldVisible` / `isDocumentVisible`, pass form `sections` into both checklist components, and show required markers.
+- [ ] Note: Sponsor education/employment sections have no applicability condition in the current forms (they are always applicable to spousal sponsorship); only dependent/previous-marriage repeaters within them are conditional.
+
+## 10. Chronology, cross-field date validation, and canonical date storage (B → C)
+
+- [ ] `collectChronologyIssues` checks per-entry From <= To, gaps/overlaps in continuous repeaters (personal history, address history, sponsor employment, education, travel), and previous spouse DOB <= marriage date.
+- [ ] `collectCrossFieldIssues` checks marriage_date >= PA DOB and >= Sponsor DOB, passport expiry >= issue date, language test result >= test date.
+- [ ] ClientIntake `collectIssues` includes validation/required + chronology + cross-field issues; save and autosave are blocked while issues exist.
+- [ ] `normalizeDateAnswers` converts date/month-year answers (including repeater subfields) to canonical `YYYY-MM-DD` / `YYYY-MM` before `update-public-form`; flexible client input still accepted.
+- [ ] C: port `formRules.ts` logic; use in ClientIntake and admin components; normalize before update-public-form.
+
+## 11. Reliability, visible errors, archive, and audit trail (B → C)
+
+- [ ] `create-file.ts`: validates name/blueprint before insert, checks every parallel insert result, rolls back `tasks`/`documents`/`client_forms`/`files` on partial failure, and returns a detailed error message in JSON.
+- [ ] `get-file-detail.ts`: checks every query result; returns 400 for missing id, 404 for missing file, 500 with detailed part errors for tasks/documents/client_forms failures.
+- [ ] UI errors surfaced: NewFileModal shows create-file error message; FileDetail shows load error with Retry; Accelerator dashboard shows fetch error with Retry; DocumentChecklist/ClientDocumentChecklist check response.ok and alert/rollback on failed fetch; status/task/section updates check response.ok.
+- [ ] Archive: `FileStatus` adds `Archived`; FileDetail status selector includes Archived; dashboard hides archived files by default with a "Show archived" checkbox.
+- [ ] Not implemented in code (needs DB migration): persistent audit trail table for status changes and checklist edits. `files.last_edited` is still updated on status changes only. Repo has no Supabase service access to create a table.
+
+## 12. Client intake UX (progress, navigation, save state, error summary, mobile) (B → C)
+
+- [ ] Progress panel (`X of Y fields answered`, progress bar), section anchor nav, save status (`Saving...`, `Unsaved changes`, `Last saved at HH:MM:SS`, `Save failed`), and `Not saved yet` state.
+- [ ] Error summary at top with links to each offending field (`#field-<sectionId>-<fieldId>`), including required/date/chronology/cross-field/conditional issues.
+- [ ] Save button/footer status, visible save error banner; autosave respects validation and only clears dirty on successful save.
+- [ ] CSS additions in `immigration.css` plus mobile layout pass under 700px for status panel, nav, repeaters, checklist labels, pending message, footer.

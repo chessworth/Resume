@@ -2,9 +2,18 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { FormSection, Document, FormField } from './types';
 import './immigration.css';
-//import QuestionnaireRunner from './QuestionnaireRunner';
 import ClientDocumentChecklist from './ClientDocumentChecklist';
 import { MONTH_YEAR_FIELDS, parseFlexibleDate } from './dateFormat';
+import {
+  Issue,
+  collectChronologyIssues,
+  collectCrossFieldIssues,
+  getAnswers,
+  isAnswerPresent,
+  isFieldRequired,
+  isFieldVisible,
+  normalizeDateAnswers,
+} from './formRules';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -46,25 +55,65 @@ export const validateField = (field: FormField, value: unknown): string | null =
   return null;
 };
 
-export const collectInvalidLabels = (sections: FormSection[]): string[] => {
-  const invalid: string[] = [];
-  sections.filter(s => s.is_active).forEach(section => {
-    section.fields.forEach(field => {
+export const collectIssues = (sections: FormSection[]): Issue[] => {
+  const answers = getAnswers(sections);
+  const issues: Issue[] = [];
+
+  sections.filter((s) => s.is_active).forEach((section) => {
+    section.fields.forEach((field) => {
+      if (!isFieldVisible(section.id, field, answers)) return;
+      const required = isFieldRequired(section.id, field, answers);
+
       if (field.type === 'repeater') {
         const items = Array.isArray(field.answer) ? field.answer : [];
+        if (required && items.length === 0) {
+          issues.push({
+            sectionId: section.id,
+            fieldId: field.id,
+            label: field.label,
+            message: 'Please add at least one entry.',
+          });
+        }
         items.forEach((item: any, index: number) => {
-          (field.subFields || []).forEach(subField => {
-            if (validateField(subField, item?.[subField.id])) {
-              invalid.push(`${subField.label} (${field.label} #${index + 1})`);
+          (field.subFields || []).forEach((subField) => {
+            const value = item?.[subField.id];
+            const err =
+              validateField(subField, value) ||
+              (required && !isAnswerPresent(value) ? 'This field is required.' : null);
+            if (err) {
+              issues.push({
+                sectionId: section.id,
+                fieldId: field.id,
+                label: `${subField.label} (${field.label} #${index + 1})`,
+                message: err,
+              });
             }
           });
         });
-      } else if (validateField(field, field.answer)) {
-        invalid.push(field.label);
+      } else {
+        const err =
+          validateField(field, field.answer) ||
+          (required && !isAnswerPresent(field.answer) ? 'This field is required.' : null);
+        if (err) {
+          issues.push({
+            sectionId: section.id,
+            fieldId: field.id,
+            label: field.label,
+            message: err,
+          });
+        }
       }
     });
   });
-  return invalid;
+
+  issues.push(...collectChronologyIssues(sections));
+  issues.push(...collectCrossFieldIssues(sections));
+  return issues;
+};
+
+export const collectInvalidLabels = (sections: FormSection[]): string[] => {
+  const labels = collectIssues(sections).map((issue) => issue.label);
+  return Array.from(new Set(labels));
 };
 
 const ClientIntake: React.FC = () => {
@@ -74,12 +123,13 @@ const ClientIntake: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-  //const [isQueueActive, setIsQueueActive] = useState(true);
+  const [saveError, setSaveError] = useState('');
   const [showSuccess, setShowSuccess] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
   const latestSectionsRef = React.useRef(sections);
-    React.useEffect(() => {
-      latestSectionsRef.current = sections;
-    }, [sections]);
+  React.useEffect(() => {
+    latestSectionsRef.current = sections;
+  }, [sections]);
   const [hasBeenFocused, setHasBeenFocused] = React.useState(false);
   const [isDirty, setIsDirty] = React.useState(false);
 
@@ -87,7 +137,16 @@ const ClientIntake: React.FC = () => {
     const fetchForm = async () => {
       try {
         const res = await fetch(`/.netlify/functions/get-public-form?token=${token}`);
-        if (!res.ok) throw new Error('Invalid or expired link.');
+        if (!res.ok) {
+          let message = 'Invalid or expired link.';
+          try {
+            const data = await res.json();
+            if (data?.error) message = data.error;
+          } catch {
+            // keep default message
+          }
+          throw new Error(message);
+        }
         const data = await res.json();
         setSections(data.form);
         setInitialDocuments(data.documents);
@@ -100,30 +159,13 @@ const ClientIntake: React.FC = () => {
     if (token) fetchForm();
   }, [token]);
 
-  /* const handleSaveAnswer = async (sectionId: string, fieldId: string, value: string | boolean | any[]) => {
-    let updatedSections: FormSection[] = [];
-    setSections(prev => {
-      updatedSections = prev.map(section => {
-        if (section.id !== sectionId) return section;
-        return {
-          ...section,
-          fields: section.fields.map(field =>
-            field.id === fieldId ? { ...field, answer: value } : field
-          )
-        };
-      });
-      return updatedSections;
-    });
-    return await saveProgress(undefined, updatedSections);
-  }; */
-
   const handleInputChange = async (sectionId: string, fieldId: string, value: string | boolean | any[]) => {
     setIsDirty(true);
     setSections(prev => prev.map(section => {
       if (section.id !== sectionId) return section;
       return {
         ...section,
-        fields: section.fields.map(field => 
+        fields: section.fields.map(field =>
           field.id === fieldId ? { ...field, answer: value } : field
         )
       };
@@ -131,7 +173,7 @@ const ClientIntake: React.FC = () => {
   };
 
   // --- REPEATER STATE HANDLERS ---
-  
+
   const handleRepeaterAdd = (sectionId: string, fieldId: string) => {
     setIsDirty(true);
     setSections(prev => prev.map(section => {
@@ -182,33 +224,51 @@ const ClientIntake: React.FC = () => {
 
   // --- SAVE LOGIC ---
 
-  const saveProgress = React.useCallback(async (event?: any, sectionsToSave?: FormSection[]) => {
+  const saveProgress = React.useCallback(async (event?: any, sectionsToSave?: FormSection[]): Promise<boolean> => {
     const payloadSections = sectionsToSave ?? sections;
-    const invalidLabels = collectInvalidLabels(payloadSections);
-    if (invalidLabels.length > 0) {
+    const validationIssues = collectIssues(payloadSections);
+    if (validationIssues.length > 0) {
+      const invalidLabels = Array.from(new Set(validationIssues.map(issue => issue.label)));
       if (event) {
         alert(`Please fix the following fields before saving:\n- ${invalidLabels.join('\n- ')}`);
       } else {
         console.warn('Autosave skipped because of invalid fields:', invalidLabels);
       }
-      return;
+      return false;
     }
     setSaving(true);
+    setSaveError('');
     try {
-      await fetch('/.netlify/functions/update-public-form', {
+      const res = await fetch('/.netlify/functions/update-public-form', {
         method: 'POST',
-        body: JSON.stringify({ token, sections: payloadSections })
+        body: JSON.stringify({ token, sections: normalizeDateAnswers(payloadSections) })
       });
+      if (!res.ok) {
+        let message = 'Failed to save progress. Please try again.';
+        try {
+          const data = await res.json();
+          if (data?.error) message = data.error;
+        } catch {
+          // keep default
+        }
+        throw new Error(message);
+      }
       setShowSuccess(true);
+      setIsDirty(false);
+      setLastSavedAt(new Date());
       setTimeout(() => setShowSuccess(false), 2000);
-    } catch (err) {
-      alert('Failed to save progress. Please try again.');
+      return true;
+    } catch (err: any) {
+      const message = err?.message || 'Failed to save progress. Please try again.';
+      setSaveError(message);
+      if (event) alert(message);
+      return false;
     } finally {
       setSaving(false);
     }
   }, [sections, token]);
 
-   React.useEffect(() => {
+  React.useEffect(() => {
     const handleGlobalFocus = (e: FocusEvent) => {
       const target = e.target as HTMLElement;
       if (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) {
@@ -220,19 +280,16 @@ const ClientIntake: React.FC = () => {
     const AUTOSAVE_INTERVAL_MS = 60000; // 1 minute
 
     const interval = setInterval(async () => {
-      // Only save if the user has interacted AND has unsaved changes
       if (hasBeenFocused && isDirty) {
         try {
-          // Pass the absolute latest state to completely bypass stale closures
-          await saveProgress(undefined, latestSectionsRef.current);
-          setIsDirty(false); // Reset dirty flag on success
+          const saved = await saveProgress(undefined, latestSectionsRef.current);
+          if (saved) setIsDirty(false);
         } catch (err) {
           console.error("Autosave failed:", err);
         }
       }
     }, AUTOSAVE_INTERVAL_MS);
 
-    // 3. Clean up the interval and listener on component unmount
     return () => {
       document.removeEventListener('focusin', handleGlobalFocus);
       clearInterval(interval);
@@ -243,9 +300,12 @@ const ClientIntake: React.FC = () => {
     field: FormField,
     value: any,
     onChange: (value: any) => void,
-    compact = false
+    compact = false,
+    required = false
   ) => {
-    const error = validateField(field, value);
+    const error =
+      validateField(field, value) ||
+      (required && !isAnswerPresent(value) ? 'This field is required.' : null);
     const inputStyle: React.CSSProperties | undefined = compact ? { width: '100%', padding: '8px' } : undefined;
     const cls = compact ? 'runner-input' : undefined;
     let control: React.ReactNode = null;
@@ -318,6 +378,7 @@ const ClientIntake: React.FC = () => {
             className="stylized-select"
             style={inputStyle}
             value={value === true ? 'true' : value === false ? 'false' : ''}
+            aria-invalid={!!error}
             onChange={(e) => onChange(e.target.value === 'true')}
           >
             <option value="" disabled>Select Yes or No</option>
@@ -332,6 +393,7 @@ const ClientIntake: React.FC = () => {
             className="stylized-select"
             style={inputStyle}
             value={(value as string) || ''}
+            aria-invalid={!!error}
             onChange={(e) => onChange(e.target.value)}
           >
             <option value="" disabled>Select an option</option>
@@ -356,6 +418,25 @@ const ClientIntake: React.FC = () => {
   if (loading) return <div className="immigration-page">Loading your form...</div>;
   if (error) return <div className="immigration-page"><h3>Error</h3><p>{error}</p></div>;
 
+  const visibleSections = sections.filter((s) => s.is_active);
+  const answers = getAnswers(sections);
+  const issues = collectIssues(sections);
+  const progressFields = visibleSections.flatMap((section) =>
+    section.fields.filter((field) => isFieldVisible(section.id, field, answers))
+  );
+  const totalFields = progressFields.length;
+  const answeredFields = progressFields.filter((field) => isAnswerPresent(field.answer)).length;
+  const progressPct = totalFields > 0 ? Math.round((answeredFields / totalFields) * 100) : 0;
+  const saveStatus = saving
+    ? 'Saving...'
+    : saveError
+      ? 'Save failed'
+      : isDirty
+        ? 'Unsaved changes'
+        : lastSavedAt
+          ? `Last saved at ${lastSavedAt.toLocaleTimeString()}`
+          : 'Not saved yet';
+
   return (
     <div className="immigration-page public-intake">
       <div className="intake-header">
@@ -363,78 +444,137 @@ const ClientIntake: React.FC = () => {
         <p>Please fill out the sections below. Your data is saved securely.</p>
       </div>
 
-      <div className="client-intake-page">
-        {/* {isQueueActive ? (
-          <QuestionnaireRunner 
-            sections={sections} 
-            onSaveAnswer={handleSaveAnswer} 
-            onComplete={() => setIsQueueActive(false)} 
-          />
-        ) : ""} */}
+      <div className="intake-status-panel">
+        <div className="intake-status-row">
+          <span>{answeredFields} of {totalFields} fields answered</span>
+          <span className={isDirty ? 'save-status dirty' : saveError ? 'save-status error' : 'save-status'}>{saveStatus}</span>
+        </div>
+        <div className="intake-progress-track" aria-label="Form progress">
+          <div className="intake-progress-fill" style={{ width: `${progressPct}%` }} />
+        </div>
+      </div>
 
+      {visibleSections.length > 0 && (
+        <nav className="intake-section-nav" aria-label="Form sections">
+          {visibleSections.map((section, index) => (
+            <a key={section.id} href={`#section-${section.id}`}>{index + 1}. {section.title}</a>
+          ))}
+        </nav>
+      )}
+
+      {saveError && (
+        <div className="intake-error-summary save-error" role="alert">
+          <strong>Could not save:</strong> {saveError}
+        </div>
+      )}
+
+      {issues.length > 0 && (
+        <div className="intake-error-summary" role="alert">
+          <h3>Please fix the following before saving</h3>
+          <ul>
+            {issues.map((issue, index) => (
+              <li key={`${issue.sectionId}-${issue.fieldId}-${index}`}>
+                <a href={`#field-${issue.sectionId}-${issue.fieldId}`}>
+                  {issue.label}: {issue.message}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div className="client-intake-page">
         <div className="intake-form-container">
-          {sections.filter(s => s.is_active).map(section => (
-            <div key={section.id} className="intake-section">
+          {visibleSections.map(section => (
+            <div key={section.id} id={`section-${section.id}`} className="intake-section">
               <h3>{section.title}</h3>
               <div className="fields-grid">
-                {section.fields.map(field => (
-                  <div key={field.id} className="form-group">
-                    <label>{field.label}</label>
+                {section.fields.filter(field => isFieldVisible(section.id, field, answers)).map(field => {
+                  const required = isFieldRequired(section.id, field, answers);
+                  const repeaterMessages = issues
+                    .filter(issue =>
+                      issue.sectionId === section.id &&
+                      issue.fieldId === field.id &&
+                      (issue.label === field.label || issue.label.startsWith(`${field.label} #`)) &&
+                      !issue.label.includes('(')
+                    )
+                    .map(issue => issue.message);
+                  return (
+                    <div key={field.id} id={`field-${section.id}-${field.id}`} className="form-group">
+                      <label>
+                        {field.label}
+                        {required && <span className="required-mark"> *</span>}
+                      </label>
 
-                    {field.type === 'repeater' ? (
-                      <div className="repeater-container">
-                        {(Array.isArray(field.answer) ? field.answer : []).map((item: any, index: number) => (
-                          <div key={index} className="repeater-item">
-                            <div className="repeater-header">
-                              <h4>Entry #{index + 1}</h4>
-                              <button 
-                                type="button" 
-                                className="btn-remove-repeater"
-                                onClick={() => handleRepeaterRemove(section.id, field.id, index)}
-                              >
-                                Remove
-                              </button>
-                            </div>
-                            {field.subFields?.map(subField => (
-                              <div key={subField.id} className="form-group" style={{ marginBottom: '10px' }}>
-                                <label style={{ display: 'block', marginBottom: '4px' }}>{subField.label}</label>
-                                {renderFieldControl(
-                                  subField,
-                                  item?.[subField.id],
-                                  (value) => handleRepeaterChange(section.id, field.id, index, subField.id, value),
-                                  true
-                                )}
+                      {field.type === 'repeater' ? (
+                        <div className="repeater-container">
+                          {(Array.isArray(field.answer) ? field.answer : []).map((item: any, index: number) => (
+                            <div key={index} className="repeater-item">
+                              <div className="repeater-header">
+                                <h4>Entry #{index + 1}</h4>
+                                <button
+                                  type="button"
+                                  className="btn-remove-repeater"
+                                  onClick={() => handleRepeaterRemove(section.id, field.id, index)}
+                                >
+                                  Remove
+                                </button>
                               </div>
-                            ))}
-                          </div>
-                        ))}
-                        
-                        <button 
-                          type="button" 
-                          className="btn-add-repeater" 
-                          onClick={() => handleRepeaterAdd(section.id, field.id)}
-                        >
-                          {field.addButtonLabel || "+ Add Another"}
-                        </button>
-                      </div>
-                    ) : (
-                      renderFieldControl(field, field.answer, (value) => handleInputChange(section.id, field.id, value))
-                    )}
-                  </div>
-                ))}
+                              {field.subFields?.map(subField => (
+                                <div key={subField.id} className="form-group" style={{ marginBottom: '10px' }}>
+                                  <label style={{ display: 'block', marginBottom: '4px' }}>
+                                    {subField.label}
+                                    {required && <span className="required-mark"> *</span>}
+                                  </label>
+                                  {renderFieldControl(
+                                    subField,
+                                    item?.[subField.id],
+                                    (value) => handleRepeaterChange(section.id, field.id, index, subField.id, value),
+                                    true,
+                                    required
+                                  )}
+                                </div>
+                              ))}
+                            </div>
+                          ))}
+
+                          <button
+                            type="button"
+                            className="btn-add-repeater"
+                            onClick={() => handleRepeaterAdd(section.id, field.id)}
+                          >
+                            {field.addButtonLabel || "+ Add Another"}
+                          </button>
+                          {repeaterMessages.map((message, index) => (
+                            <span key={index} className="field-error block-error">{message}</span>
+                          ))}
+                        </div>
+                      ) : (
+                        renderFieldControl(
+                          field,
+                          field.answer,
+                          (value) => handleInputChange(section.id, field.id, value),
+                          false,
+                          required
+                        )
+                      )}
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))}
         </div>
 
-        <ClientDocumentChecklist initialDocs={initialDocuments} />
-        
+        <ClientDocumentChecklist initialDocs={initialDocuments} sections={sections} />
+
       </div>
 
       <div className="intake-footer">
-        <button 
-          className="btn-primary" 
-          onClick={saveProgress} 
+        <span className="footer-save-status">{saveStatus}</span>
+        <button
+          className="btn-primary"
+          onClick={saveProgress}
           disabled={saving}
         >
           {saving ? 'Saving...' : showSuccess ? 'Saved ✓' : 'Save Progress'}

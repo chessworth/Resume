@@ -12,11 +12,13 @@ const NewFileModal: React.FC<Props> = ({ isOpen, onClose, onSuccess }) => {
   const [name, setName] = useState('');
   const [type, setType] = useState<FileType>('Spousal Sponsorship - Inland');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
     setIsSubmitting(true);
 
     try {
@@ -25,14 +27,25 @@ const NewFileModal: React.FC<Props> = ({ isOpen, onClose, onSuccess }) => {
         body: JSON.stringify({ name, type, status: 'Initiated' as FileStatus }),
       });
 
-      if (response.ok) {
-        const result = await response.json();
-        onSuccess(result.id);
-        onClose();
-        setName('');
+      let result: any = null;
+      try {
+        result = await response.json();
+      } catch {
+        result = null;
       }
-    } catch (err) {
+
+      if (!response.ok) {
+        throw new Error(result?.error || `Failed to create file (HTTP ${response.status}).`);
+      }
+      if (!result?.id) {
+        throw new Error('Server did not return a file id.');
+      }
+      onSuccess(result.id);
+      onClose();
+      setName('');
+    } catch (err: any) {
       console.error("Creation failed", err);
+      setError(err?.message || 'Failed to create file. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
@@ -67,6 +80,8 @@ const NewFileModal: React.FC<Props> = ({ isOpen, onClose, onSuccess }) => {
               <option value="Other">Other</option>
             </select>
           </div>
+
+          {error && <div className="modal-error" role="alert">{error}</div>}
 
           <div className="modal-actions">
             <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>

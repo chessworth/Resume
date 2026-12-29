@@ -1,15 +1,19 @@
 // src/features/immigration/ClientDocumentChecklist.tsx
 import React, { useState } from 'react';
-import { Document } from './types';
+import { Document, FormSection } from './types';
+import { getAnswers, isDocumentVisible } from './formRules';
 
 interface Props {
   initialDocs: Document[];
+  sections?: FormSection[];
 }
 
-const ClientDocumentChecklist: React.FC<Props> = ({ initialDocs }) => {
+const ClientDocumentChecklist: React.FC<Props> = ({ initialDocs, sections = [] }) => {
   // Use local state so the checkboxes feel instantly responsive
   const [documents, setDocuments] = useState<Document[]>(initialDocs);
   const [isSaving, setIsSaving] = useState(false);
+  const answers = getAnswers(sections);
+  const visibleDocuments = documents.filter((doc) => isDocumentVisible(doc, answers));
 
   const handleToggle = async (docId: string, currentStatus: boolean) => {
     const newStatus = !currentStatus;
@@ -23,7 +27,7 @@ const ClientDocumentChecklist: React.FC<Props> = ({ initialDocs }) => {
     try {
       // 2. Save to the database
       // You'll need to create or update this endpoint to handle the toggle
-      await fetch('/.netlify/functions/update-client-document-status', {
+      const res = await fetch('/.netlify/functions/update-client-document-status', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ 
@@ -31,6 +35,7 @@ const ClientDocumentChecklist: React.FC<Props> = ({ initialDocs }) => {
           is_client_completed: newStatus 
         })
       });
+      if (!res.ok) throw new Error('Failed to update document status.');
     } catch (error) {
       console.error("Failed to update document status:", error);
       // 3. Revert if the save failed
@@ -51,7 +56,7 @@ const ClientDocumentChecklist: React.FC<Props> = ({ initialDocs }) => {
       </div>
 
       <ul className="client-doc-list">
-        {documents.map((doc) => (
+        {visibleDocuments.map((doc) => (
           <li 
             key={doc.id} 
             className={`client-doc-item ${doc.is_client_completed ? 'completed' : ''}`}

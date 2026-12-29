@@ -5,7 +5,8 @@ export type FileStatus =
   | "Retainer Signed"
   | "Pendency Sent"
   | "Waiting for Signatures"
-  | "Filed";
+  | "Filed"
+  | "Archived";
 
 export type FileType =
   | "PGWP"

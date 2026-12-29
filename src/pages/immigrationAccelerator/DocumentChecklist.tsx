@@ -1,14 +1,18 @@
 // src/features/immigration/DocumentChecklist.tsx
 import React, { useState } from 'react';
-import { Document } from './types';
+import { Document, FormSection } from './types';
+import { getAnswers, isDocumentVisible } from './formRules';
 
 interface Props {
   fileId: string; // The ID of the file these docs belong to
   initialDocs: Document[];
+  sections?: FormSection[];
 }
 
-const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
+const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs, sections = [] }) => {
   const [docs, setDocs] = useState<Document[]>(initialDocs);
+  const answers = getAnswers(sections);
+  const visibleDocs = docs.filter(doc => isDocumentVisible(doc, answers));
   const [newDocLabel, setNewDocLabel] = useState('');
   const [isAdding, setIsAdding] = useState(false);
 
@@ -17,10 +21,11 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
     setDocs(prev => prev.map(d => d.id === docId ? { ...d, is_completed: !currentState } : d));
 
     try {
-      await fetch('/.netlify/functions/update-document', {
+      const response = await fetch('/.netlify/functions/update-document', {
         method: 'POST',
         body: JSON.stringify({ id: docId, is_completed: !currentState })
       });
+      if (!response.ok) throw new Error('Failed to update document.');
     } catch (err) {
       console.error("Failed to sync checkbox:", err);
       // Rollback on error if you want to be strict
@@ -39,11 +44,13 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
         body: JSON.stringify({ file_id: fileId, label: newDocLabel, category: 'custom' })
       });
       
+      if (!response.ok) throw new Error('Failed to add document.');
       const addedDoc = await response.json();
       setDocs(prev => [...prev, addedDoc]);
       setNewDocLabel('');
     } catch (err) {
       console.error("Error adding custom document:", err);
+      alert("Failed to add document. Please try again.");
     } finally {
       setIsAdding(false);
     }
@@ -63,13 +70,14 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
 
   try {
     // 3. Save the new array to your database (adjust the endpoint/Supabase call as needed)
-    await fetch(`/.netlify/functions/delete-document`, {
+    const response = await fetch(`/.netlify/functions/delete-document`, {
       method: 'POST',
       body: JSON.stringify({ 
         id: documentIdToRemove, 
         is_deleted: true
       })
     });
+    if (!response.ok) throw new Error('Failed to delete document.');
   } catch (error) {
     console.error("Failed to remove document:", error);
     alert("Failed to update the checklist. Please refresh and try again.");
@@ -77,7 +85,7 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
   }
 };
 
-  const pendingDocs = docs.filter(doc => !doc.is_completed);
+  const pendingDocs = visibleDocs.filter(doc => !doc.is_completed);
   const pendingDocsText = [
     'The following documents are still pending - ',
     ...(pendingDocs.length === 0
@@ -92,7 +100,7 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
   return (
     <div className="doc-checklist-container">
       <div className="doc-section">
-        {docs.map(doc => (
+        {visibleDocs.map(doc => (
           <label key={doc.id} className={`doc-item ${doc.category}`}>
             <input 
               type="checkbox" 

@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import TaskRunner from './TaskRunner';
 import DocumentChecklist from './DocumentChecklist';
+import { getAnswers, isFieldVisible } from './formRules';
 import { ImmigrationFile, Task, Document, FileStatus, ClientForm, FormField } from './types';
 import './immigration.css';
 import { MONTH_YEAR_FIELDS, formatDateForAdmin } from './dateFormat';
@@ -61,19 +62,29 @@ const FileDetail: React.FC = () => {
   const [docs, setDocs] = useState<Document[]>([]);
   const [loading, setLoading] = useState(true);
   const [clientForm, setClientForm] = useState<ClientForm | null>(null);
+  const [loadError, setLoadError] = useState('');
 
   useEffect(() => {
     const fetchFullFileData = async () => {
       try {
         const response = await fetch(`/.netlify/functions/get-file-detail?id=${id}`);
-        const data = await response.json();
-        
+        let data: any = null;
+        try {
+          data = await response.json();
+        } catch {
+          data = null;
+        }
+        if (!response.ok) {
+          throw new Error(data?.error || `Failed to load file (HTTP ${response.status}).`);
+        }
+        if (!data) throw new Error('Server returned an invalid response.');
         if (data.file) setFile(data.file);
         if (data.tasks) setTasks(data.tasks);
         if (data.documents) setDocs(data.documents);
         if (data.clientForm) setClientForm(data.clientForm);
-      } catch (err) {
+      } catch (err: any) {
         console.error("Error loading file detail:", err);
+        setLoadError(err?.message || 'Failed to load file.');
       } finally {
         setLoading(false);
       }
@@ -93,12 +104,14 @@ const FileDetail: React.FC = () => {
     setClientForm({ ...clientForm, sections: updatedSections });
 
     try {
-      await fetch('/.netlify/functions/update-form-sections', {
+      const res = await fetch('/.netlify/functions/update-form-sections', {
         method: 'POST',
         body: JSON.stringify({ form_id: clientForm.id, sections: updatedSections })
       });
+      if (!res.ok) throw new Error('Failed to update sections.');
     } catch (err) {
       console.error("Failed to update sections:", err);
+      alert("Failed to update sections. Please try again.");
       // Rollback on fail
       setClientForm({ ...clientForm, sections: clientForm.sections });
     }
@@ -106,17 +119,23 @@ const FileDetail: React.FC = () => {
 
   const handleTaskComplete = async (taskId: string, newStatus: boolean) => {
     // Netlify call to update DB
-    await fetch('/.netlify/functions/update-task', {
+    const res = await fetch('/.netlify/functions/update-task', {
       method: 'POST',
       body: JSON.stringify({ id: taskId, is_completed: newStatus })
     });
+    if (!res.ok) {
+      alert('Failed to update task. Please try again.');
+      return;
+    }
     // TaskRunner internal state handles the local removal, 
     // but we update parent state to keep it in sync
     setTasks(prev => prev.filter(t => t.id !== taskId));
   };
 
-   const renderFields = (fields: FormField[]) => {
+   const renderFields = (fields: FormField[], sectionId: string) => {
+    const answers = clientForm ? getAnswers(clientForm.sections) : {};
     return fields.map((field) => {
+      if (!isFieldVisible(sectionId, field, answers)) return null;
       if (field.type === 'repeater') {
         return (
           Array.isArray(field.answer) ? field.answer : []
@@ -143,6 +162,15 @@ const FileDetail: React.FC = () => {
   };
 
   if (loading) return <div className="loading-state">Accessing file...</div>;
+  if (loadError) return (
+    <div className="immigration-page">
+      <div className="error-state" role="alert">
+        <h3>Could not load file</h3>
+        <p>{loadError}</p>
+        <button className="btn-primary" onClick={() => window.location.reload()}>Retry</button>
+      </div>
+    </div>
+  );
   if (!file) return <div>File not found.</div>;
 
   const handleStatusChange = async (newStatus: FileStatus) => {
@@ -153,13 +181,15 @@ const FileDetail: React.FC = () => {
   setFile({ ...file, status: newStatus });
 
   try {
-        await fetch('/.netlify/functions/update-file-status', {
+        const res = await fetch('/.netlify/functions/update-file-status', {
         method: 'POST',
         body: JSON.stringify({ id: file.id, status: newStatus })
         });
+        if (!res.ok) throw new Error('Status update failed.');
     } catch (err) {
         setFile({ ...file, status: oldStatus }); // Rollback
         console.error("Status update failed", err);
+        alert("Failed to update file status. Please try again.");
     }
     };
 
@@ -187,6 +217,7 @@ const FileDetail: React.FC = () => {
         <option value="Pendency Sent">Pendency Sent</option>
         <option value="Waiting for Signatures">Waiting for Signatures</option>
         <option value="Filed">Filed</option>
+        <option value="Archived">Archived</option>
       </select>
 
       <section className="detail-section">
@@ -238,7 +269,7 @@ const FileDetail: React.FC = () => {
               <div key={section.id} className="answer-section">
                 <h5>{section.title}</h5>
                 <div className="answer-grid">
-                  {renderFields(section.fields)}
+                  {renderFields(section.fields, section.id)}
                 </div>
               </div>
             ))}
@@ -248,7 +279,7 @@ const FileDetail: React.FC = () => {
 
       <section className="detail-section">
         <h3 className="section-label">Document Tracking</h3>
-        <DocumentChecklist fileId={file.id} initialDocs={docs} />
+        <DocumentChecklist fileId={file.id} initialDocs={docs} sections={clientForm?.sections || []} />
       </section>
     </div>
   );
