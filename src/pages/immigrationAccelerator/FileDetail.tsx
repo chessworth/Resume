@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import TaskRunner from './TaskRunner';
 import DocumentChecklist from './DocumentChecklist';
+import SpousalPdfForms from './SpousalPdfForms';
 import { getAnswers, isFieldVisible } from './formRules';
 import { ImmigrationFile, Task, Document, FileStatus, ClientForm, FormField } from './types';
 import './immigration.css';
@@ -223,6 +224,8 @@ const FileDetail: React.FC = () => {
         <h3 className="section-label">Active Workflow</h3>
         <TaskRunner initialTasks={tasks} onTaskToggle={handleTaskComplete} />
       </section>
+
+      <SpousalPdfForms fileType={file.type} sections={clientForm?.sections || []} fileName={file.name} />
 
       {clientForm && (
         <section className="detail-section form-manager-section">

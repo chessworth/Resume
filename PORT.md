@@ -253,3 +253,16 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] Error summary at top with links to each offending field (`#field-<sectionId>-<fieldId>`), including required/date/chronology/cross-field/conditional issues.
 - [ ] Save button/footer status, visible save error banner; autosave respects validation and only clears dirty on successful save.
 - [ ] CSS additions in `immigration.css` plus mobile layout pass under 700px for status panel, nav, repeaters, checklist labels, pending message, footer.
+
+
+## 13. Spousal XFA PDF form filling (IMM 1344 + IMM 5532) (B → C)
+
+- [ ] Add static templates `public/forms/spousal/imm1344e-09-2024.pdf` and `imm5532e-02-2021.pdf` to C `public/` (copy from B `public/forms/spousal/`). These are decrypted copies of official IRCC XFA forms; do not regenerate/modify them.
+- [ ] Port B's `src/pages/immigrationAccelerator/pdfForms/` folder to C (e.g. `src/components/immigration/pdfForms/` or `src/utils/immigration/pdfForms/`):
+      `answerContext.ts`, `xfaFiller.ts`, `types.ts`, `manifest.ts`, `index.ts`, `README.md`, `mappings/imm1344.ts`, `mappings/imm5532.ts`.
+- [ ] C has `pdf-lib`? Check package.json; add `pdf-lib` if missing. The filler edits the XFA `datasets` XML packet directly (never call `pdfDoc.getForm()`).
+- [ ] Port B's `SpousalPdfForms.tsx` panel into C's `FileDetail.js`: render for spousal file types (`getSpousalPdfForms(fileType)`), pass saved `clientForm.sections` and `file.name`, download generated PDF client-side via Blob (no third-party upload). Add `.pdf-forms-*` styles from B `immigration.css` to C `public/immigration.css`.
+- [ ] Keep B's `manifest.ts` version pinning + template SHA-256 check + missing-path error; update README with C path notes if needed.
+- [ ] Manual check in C: spousal file with saved answers -> Download filled IMM 1344 / IMM 5532 -> open in Adobe Reader, verify values, signatures still work.
+- [ ] Later expansions: IMM 5476 / IMM 5604 / IMM 5409 mappings, Express Entry PDFs, browser-extension/web-form filling.
+

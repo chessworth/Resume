@@ -74,6 +74,10 @@ started, so they have no test entries yet.
 | 39 | Fix inline chronology error display under repeaters (Issue.inline flag; avoids excluding labels containing parentheses) | `formRules.ts`, `ClientIntake.tsx` | Done — tsc clean; local tests all passed | Done — deployed retest | |
 | 40 | Fix TaskRunner Mark Complete passing false status (now passes true) and FileDetail keep completed task in parent state; task completion now persists | `TaskRunner.tsx`, `FileDetail.tsx` | Done — tsc/esbuild clean | Done — 6/6 Spousal tasks persisted in DB (SP7) | Also ported to C side branch (d8d1715). |
 
+
+|| 41 | Spousal PDF form filling (IMM 1344 + IMM 5532) client-side: XFA datasets XML filler (pdf-lib), section-aware answer adapter, versioned manifest with template SHA-256 verification + missing-path errors, declarative mappings for both forms, admin panel with per-form Download filled PDF buttons | `src/pages/immigrationAccelerator/pdfForms/*`, `SpousalPdfForms.tsx`, `FileDetail.tsx`, `immigration.css`, `public/forms/spousal/*` | Done — tsc clean; vite build clean; Node fill test 45 assignments IMM 1344 + 86 IMM 5532 with 0 missing paths; PureField flatten + pypdf text check confirms values render on correct pages | Pending — deployed test | Templates pinned by version + hash; README documents update procedure. |
+
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).

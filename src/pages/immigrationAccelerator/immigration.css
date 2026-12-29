@@ -1405,3 +1405,81 @@ body input{
   .doc-label { word-break: break-word; }
   .intake-footer { padding: 12px; }
 }
+
+
+/* Fillable PDF forms panel */
+.pdf-forms-hint {
+  margin: 0 0 14px;
+  color: #555;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.pdf-forms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pdf-form-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid #e2e2e2;
+  border-radius: 10px;
+  background: #fafafa;
+}
+.pdf-form-info {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.pdf-form-version {
+  color: #666;
+  font-weight: 500;
+}
+.pdf-form-title {
+  color: #333;
+  font-size: 0.93rem;
+}
+.pdf-form-description {
+  color: #666;
+  font-size: 0.85rem;
+  line-height: 1.35;
+}
+.pdf-form-download {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.pdf-forms-empty {
+  margin: 12px 0 0;
+  color: #777;
+  font-size: 0.9rem;
+}
+.pdf-forms-message {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+.pdf-forms-success {
+  background: #edf7ee;
+  border: 1px solid #c6e3c8;
+  color: #225c2b;
+}
+.pdf-forms-error {
+  background: #fdeeee;
+  border: 1px solid #efc4c4;
+  color: #8b1e1e;
+}
+@media (max-width: 640px) {
+  .pdf-form-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .pdf-form-download {
+    width: 100%;
+  }
+}
