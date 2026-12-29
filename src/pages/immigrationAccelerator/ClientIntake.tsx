@@ -1,9 +1,66 @@
 import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
-import { FormSection, Document } from './types';
+import { FormSection, Document, FormField } from './types';
 import './immigration.css';
 //import QuestionnaireRunner from './QuestionnaireRunner';
 import ClientDocumentChecklist from './ClientDocumentChecklist';
+
+const todayISO = () => new Date().toISOString().slice(0, 10);
+
+// Validates a single answer against the field's validation rules (all rules are optional).
+export const validateField = (field: FormField, value: unknown): string | null => {
+  const v = field.validation;
+  if (!v) return null;
+  if (value === null || value === undefined || value === '') return null;
+  if (Array.isArray(value)) return null;
+
+  if (field.type === 'number') {
+    const num = typeof value === 'number' ? value : Number(value);
+    if (!Number.isFinite(num)) return v.message;
+    if (v.min !== undefined && num < v.min) return v.message;
+    if (v.max !== undefined && num > v.max) return v.message;
+    return null;
+  }
+
+  if (field.type === 'date') {
+    const today = todayISO();
+    const min = v.minDate === 'today' ? today : v.minDate;
+    const max = v.maxDate === 'today' ? today : v.maxDate;
+    if (min && String(value) < min) return v.message;
+    if (max && String(value) > max) return v.message;
+    return null;
+  }
+
+  if (v.pattern) {
+    try {
+      return new RegExp(v.pattern).test(String(value)) ? null : v.message;
+    } catch {
+      return null;
+    }
+  }
+  return null;
+};
+
+export const collectInvalidLabels = (sections: FormSection[]): string[] => {
+  const invalid: string[] = [];
+  sections.filter(s => s.is_active).forEach(section => {
+    section.fields.forEach(field => {
+      if (field.type === 'repeater') {
+        const items = Array.isArray(field.answer) ? field.answer : [];
+        items.forEach((item: any, index: number) => {
+          (field.subFields || []).forEach(subField => {
+            if (validateField(subField, item?.[subField.id])) {
+              invalid.push(`${subField.label} (${field.label} #${index + 1})`);
+            }
+          });
+        });
+      } else if (validateField(field, field.answer)) {
+        invalid.push(field.label);
+      }
+    });
+  });
+  return invalid;
+};
 
 const ClientIntake: React.FC = () => {
   const { token } = useParams<{ token: string }>();
@@ -100,7 +157,7 @@ const ClientIntake: React.FC = () => {
     }));
   };
 
-  const handleRepeaterChange = (sectionId: string, fieldId: string, index: number, subFieldId: string, value: string) => {
+  const handleRepeaterChange = (sectionId: string, fieldId: string, index: number, subFieldId: string, value: any) => {
     setIsDirty(true);
     setSections(prev => prev.map(section => {
       if (section.id !== sectionId) return section;
@@ -121,9 +178,18 @@ const ClientIntake: React.FC = () => {
   // --- SAVE LOGIC ---
 
   const saveProgress = React.useCallback(async (event?: any, sectionsToSave?: FormSection[]) => {
+    const payloadSections = sectionsToSave ?? sections;
+    const invalidLabels = collectInvalidLabels(payloadSections);
+    if (invalidLabels.length > 0) {
+      if (event) {
+        alert(`Please fix the following fields before saving:\n- ${invalidLabels.join('\n- ')}`);
+      } else {
+        console.warn('Autosave skipped because of invalid fields:', invalidLabels);
+      }
+      return;
+    }
     setSaving(true);
     try {
-      const payloadSections = sectionsToSave ?? sections;
       await fetch('/.netlify/functions/update-public-form', {
         method: 'POST',
         body: JSON.stringify({ token, sections: payloadSections })
@@ -168,6 +234,120 @@ const ClientIntake: React.FC = () => {
     };
   }, [hasBeenFocused, isDirty, saveProgress]);
 
+  const renderFieldControl = (
+    field: FormField,
+    value: any,
+    onChange: (value: any) => void,
+    compact = false
+  ) => {
+    const error = validateField(field, value);
+    const inputStyle: React.CSSProperties | undefined = compact ? { width: '100%', padding: '8px' } : undefined;
+    const cls = compact ? 'runner-input' : undefined;
+    let control: React.ReactNode = null;
+
+    switch (field.type) {
+      case 'text':
+      case 'email':
+        control = (
+          <input
+            type={field.type}
+            className={cls}
+            style={inputStyle}
+            value={(value as string) || ''}
+            placeholder={field.placeholder}
+            pattern={field.validation?.pattern}
+            title={field.validation?.message}
+            aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+        break;
+      case 'number':
+        control = (
+          <input
+            type="number"
+            className={cls}
+            style={inputStyle}
+            value={value ?? ''}
+            placeholder={field.placeholder}
+            min={field.validation?.min}
+            max={field.validation?.max}
+            title={field.validation?.message}
+            aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+        break;
+      case 'textarea':
+        control = (
+          <textarea
+            className={cls}
+            style={inputStyle}
+            rows={4}
+            value={(value as string) || ''}
+            placeholder={field.placeholder}
+            title={field.validation?.message}
+            aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+        break;
+      case 'date':
+        control = (
+          <input
+            type="date"
+            className={cls}
+            style={inputStyle}
+            value={(value as string) || ''}
+            min={field.validation?.minDate === 'today' ? todayISO() : field.validation?.minDate}
+            max={field.validation?.maxDate === 'today' ? todayISO() : field.validation?.maxDate}
+            title={field.validation?.message}
+            aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
+        break;
+      case 'boolean':
+        control = (
+          <select
+            className="stylized-select"
+            style={inputStyle}
+            value={value === true ? 'true' : value === false ? 'false' : ''}
+            onChange={(e) => onChange(e.target.value === 'true')}
+          >
+            <option value="" disabled>Select Yes or No</option>
+            <option value="true">Yes</option>
+            <option value="false">No</option>
+          </select>
+        );
+        break;
+      case 'select':
+        control = (
+          <select
+            className="stylized-select"
+            style={inputStyle}
+            value={(value as string) || ''}
+            onChange={(e) => onChange(e.target.value)}
+          >
+            <option value="" disabled>Select an option</option>
+            {field.options?.map(option => (
+              <option key={option} value={option}>{option}</option>
+            ))}
+          </select>
+        );
+        break;
+      default:
+        control = null;
+    }
+
+    return (
+      <>
+        {control}
+        {error && <span className="field-error">{error}</span>}
+      </>
+    );
+  };
+
   if (loading) return <div className="immigration-page">Loading your form...</div>;
   if (error) return <div className="immigration-page"><h3>Error</h3><p>{error}</p></div>;
 
@@ -195,75 +375,10 @@ const ClientIntake: React.FC = () => {
                 {section.fields.map(field => (
                   <div key={field.id} className="form-group">
                     <label>{field.label}</label>
-                    
-                    {field.type === 'text' && (
-                      <input 
-                        type="text" 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      />
-                    )}
 
-                    {field.type === 'number' && (
-                      <input 
-                        type="number" 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      />
-                    )}
-
-                    {field.type === 'textarea' && (
-                      <textarea 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      />
-                    )}
-                    
-                    {field.type === 'date' && (
-                      <input 
-                        type="date" 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      />
-                    )}
-
-                    {field.type === 'boolean' && (
-                      <select 
-                        className="stylized-select"
-                        required
-                        /* This safely converts true/false/undefined to string values for the select UI */
-                        value={field.answer === true ? 'true' : field.answer === false ? 'false' : ''} 
-                        /* This converts the string back into a strict boolean for your state */
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value === 'true')}
-                      >
-                        <option value="" disabled>Select Yes or No</option>
-                        <option value="true">Yes</option>
-                        <option value="false">No</option>
-                      </select>
-                    )}
-
-                    {field.type === 'select' && (
-                      <select 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      >
-                        {field.options?.map(option => (
-                          <option key={option} value={option}>{option}</option>
-                        ))}
-                      </select>
-                    )}
-                    
-                    {field.type === 'email' && (
-                      <input 
-                        type="email" 
-                        value={field.answer as string || ''} 
-                        onChange={(e) => handleInputChange(section.id, field.id, e.target.value)}
-                      />
-                    )}
-                    
-                    {field.type === 'repeater' && (
+                    {field.type === 'repeater' ? (
                       <div className="repeater-container">
-                        {(field.answer as any[] || []).map((item, index) => (
+                        {(Array.isArray(field.answer) ? field.answer : []).map((item: any, index: number) => (
                           <div key={index} className="repeater-item">
                             <div className="repeater-header">
                               <h4>Entry #{index + 1}</h4>
@@ -278,14 +393,11 @@ const ClientIntake: React.FC = () => {
                             {field.subFields?.map(subField => (
                               <div key={subField.id} className="form-group" style={{ marginBottom: '10px' }}>
                                 <label style={{ display: 'block', marginBottom: '4px' }}>{subField.label}</label>
-                                {(subField.type === 'text' || subField.type === 'date') && (
-                                  <input 
-                                    type={subField.type}
-                                    className="runner-input" /* Reusing your existing input class */
-                                    style={{ width: '100%', padding: '8px' }}
-                                    value={item[subField.id] as string || ''}
-                                    onChange={(e) => handleRepeaterChange(section.id, field.id, index, subField.id, e.target.value)}
-                                  />
+                                {renderFieldControl(
+                                  subField,
+                                  item?.[subField.id],
+                                  (value) => handleRepeaterChange(section.id, field.id, index, subField.id, value),
+                                  true
                                 )}
                               </div>
                             ))}
@@ -293,13 +405,15 @@ const ClientIntake: React.FC = () => {
                         ))}
                         
                         <button 
-                          type="button"
-                          className="btn-add-repeater"
+                          type="button" 
+                          className="btn-add-repeater" 
                           onClick={() => handleRepeaterAdd(section.id, field.id)}
                         >
                           {field.addButtonLabel || "+ Add Another"}
                         </button>
                       </div>
+                    ) : (
+                      renderFieldControl(field, field.answer, (value) => handleInputChange(section.id, field.id, value))
                     )}
                   </div>
                 ))}

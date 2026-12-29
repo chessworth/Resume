@@ -52,8 +52,12 @@ export type FieldType =
   | "textarea";
 
 export interface QuestionValidation {
-  pattern: string; // The regex pattern the HTML input will enforce
-  message: string; // The error message shown if the pattern fails
+  pattern?: string; // Regex for text/email inputs
+  message: string; // Shown when validation fails
+  min?: number; // Minimum for numeric inputs
+  max?: number; // Maximum for numeric inputs
+  minDate?: string; // ISO date or "today"
+  maxDate?: string; // ISO date or "today"
 }
 
 export interface FormField {

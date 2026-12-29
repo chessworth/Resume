@@ -8,24 +8,36 @@ import './immigration.css';
 
 const CopyableAnswer: React.FC<{ answer: string | boolean | any[] | null }> = ({ answer }) => {
   const [copied, setCopied] = useState(false);
-  
-  // Format the display text if it's empty
-  const displayValue = !answer ? 'Not answered' : answer.toString();
+
+  const isAnswered =
+    answer !== null &&
+    answer !== undefined &&
+    answer !== '' &&
+    !(Array.isArray(answer) && answer.length === 0);
+
+  // Format the display text: false is a valid boolean answer, not "Not answered".
+  const displayValue = !isAnswered
+    ? 'Not answered'
+    : typeof answer === 'boolean'
+      ? (answer ? 'Yes' : 'No')
+      : Array.isArray(answer)
+        ? answer.join(', ')
+        : answer.toString();
 
   const handleCopy = () => {
-    if (!answer) return; // Prevent copying "Not answered"
+    if (!isAnswered) return;
     navigator.clipboard.writeText(displayValue);
     setCopied(true);
-    setTimeout(() => setCopied(false), 1000); // Hide after 1 second
+    setTimeout(() => setCopied(false), 1000);
   };
 
   return (
     <div className="copyable-wrapper">
       <button 
-        className={`copyable-answer-btn ${!answer ? 'empty' : ''}`}
+        className={`copyable-answer-btn ${!isAnswered ? 'empty' : ''}`}
         onClick={handleCopy}
-        disabled={!answer}
-        title={answer ? "Click to copy" : ""}
+        disabled={!isAnswered}
+        title={isAnswered ? "Click to copy" : ""}
       >
         {displayValue}
       </button>
@@ -100,7 +112,7 @@ const FileDetail: React.FC = () => {
     return fields.map((field) => {
       if (field.type === 'repeater') {
         return (
-          field.answer as any[]
+          Array.isArray(field.answer) ? field.answer : []
         ).map((item, index) => (
           <div key={index} className="repeater-item">
             <span className="field-label">{field.label} #{index + 1}</span>

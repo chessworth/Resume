@@ -5,6 +5,10 @@ Source of truth: B (`resume` repo). Target: C (`immigration mugwort branch`).
 Changes below are verified as present in B and still missing or stale in C.
 Work through them when we tackle the production sync at the end.
 
+**Before starting the port:** recheck for any new formatting/validation rules to add
+(requested by user) — the rules in section 4 are "standard rules for now" and may
+need updating before production sync.
+
 ## 1. Sync `questionsRegistry` definitions into C
 
 File in B: `netlify/functions/questionsRegistry.ts`
@@ -55,8 +59,8 @@ Files in C: `src/utils/immigration/questionsRegistry.js`, `src/utils/immigration
       `personal_history_10_years_repeater.subQuestionKeys` (order:
       `hist_from`, `hist_to`, `hist_occupation`, `hist_city`, `hist_status`,
       `hist_institution`, `hist_address`).
-- [ ] Change `addr_from` / `addr_to` labels from `From (YYYY-MM)` / `To (YYYY-MM)`
-      to `From (DD MM YY)` / `To (DD MM YY)`.
+- [ ] Change `addr_from` / `addr_to` labels to `From (MM/YYYY)` / `To (MM/YYYY)`
+      (validation accepts MM/YYYY or DD/MM/YYYY).
 
 ### Express Entry blueprint (C `blueprints.js`)
 
@@ -76,16 +80,64 @@ Files in C: `src/utils/immigration/questionsRegistry.js`, `src/utils/immigration
         `bg_refused_visa_denied_entry`, `bg_previously_applied_canada`,
         `bg_criminal_offence`, `bg_military_service`, `bg_political_organization`,
         `bg_ill_treatment`, `bg_explanation`
-- [ ] Documents: update to the 17-item list from B:
+- [ ] Documents: update to the 16-item list from B (9 added, Government Issued ID
+      removed):
       add Digital photo (50 mm x 70 mm), Proof of financial resource (Bank Portfolio),
       Pay slips/Notice of Assessment and T4s, Education Documents (Diploma and Degree
       Certificate), Official Transcripts for Education, Police Clearance RCMP and PCC,
       Proof of upfront medical exam, Proof of permanent residency for family member in
       Canada (optional), Proof of relationship for family member in Canada (optional);
       change `Job Letter` to `Job Letter / Experience Letters` with description
-      "Experience letters from all jobs claimed (Indian and Canadian)."
+      "Experience letters from all jobs claimed (Indian and Canadian)";
+      remove `Government Issued ID`.
 - [ ] Caveat: existing prod EE client files keep their old sections (no family,
-      history, background; still showing education/work). Decide whether to migrate
-      existing `client_forms.sections` or leave existing files alone.
+      history, background; still showing education/work and old docs). Decide whether
+      to migrate existing `client_forms.sections` or leave existing files alone.
 - [ ] Dev UI test after deploy: create a new Express Entry file and walk the whole
       intake form, confirming the new sections/repeaters/checklist appear.
+
+## 4. Validation and input implementation sync (B → C)
+
+These changes are for Express Entry + Spousal Sponsorship fields (B is canonical).
+
+### Registry rules (C `questionsRegistry.js`)
+
+- [ ] `QuestionDefinition.validation` shape in B now supports optional `min`, `max`,
+      `minDate`, `maxDate` alongside `pattern`/`message` (C is plain JS, no interface
+      change needed — just copy the `validation` objects).
+- [ ] Type changes: `fam_marital` -> `select` (Single/Married/Common-law/Divorced/
+      Widowed/Separated), `fam_email` -> `email`, `emp_income` -> `number`,
+      `ceremony_guests` -> `number`.
+- [ ] Add standard validations present in B:
+      - `uci_number`: UCI pattern `^\d{8,10}$`
+      - `emp_phone`: phone pattern (same as `phone_number`)
+      - `fam_email`: email pattern
+      - `hist_from`, `hist_to`, `travel_from`, `travel_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])$` (YYYY-MM)
+      - `addr_from`, `addr_to`: MM/YYYY or DD/MM/YYYY pattern
+      - `height`: 50–250; `proof_of_funds_amount`: >= 0; `lang_*` scores: 0–12;
+        `sponsor_edu_elementary/highschool/college`: 0–25; `emp_income`: >= 0;
+        `ceremony_guests`: 0–1000
+      - `date_of_birth`, `marriage_date`, `recent_entry_date`, `date_attained_status`,
+        `first_met_date`, `prev_spouse_dob`, `prev_marriage_date`, `prev_marriage_end`,
+        `fam_dob`, `dep_dob`, `ceremony_date`, `passport_issue_date`,
+        `lang_test_date`, `lang_test_result_date`: maxDate "today"
+      - `passport_expiry_date`: minDate "today"
+
+### Components (C)
+
+- [ ] Port B's ClientIntake validation logic to C `src/components/immigration/ClientIntake.js`:
+      add `validateField` / `collectInvalidLabels` helpers, apply `pattern`/`min`/`max`/
+      `minDate`/`maxDate` + `title` attrs, render inline `.field-error` messages (add CSS
+      to `public/immigration.css`), add disabled placeholder option to selects
+      (`Select an option` / `Select Yes or No`), and block save/autosave when any
+      non-empty answer is invalid (manual save alerts; autosave logs and skips).
+- [ ] Port repeater subfield rendering from B: C currently only renders text/date
+      subfields; B now renders text, email, number, textarea, date, boolean (Yes/No
+      select), select, with validation/errors.
+- [ ] Port FileDetail `CopyableAnswer` fix from B: booleans display Yes/No (false is
+      a real answer, not "Not answered"), null/empty/empty-array show "Not answered",
+      arrays join with commas, and repeater arrays are guarded.
+- [ ] Verify in dev UI after deploy: invalid UCI/passport/phone/email/month-year/dates/
+      numeric bounds show inline errors; select fields show placeholder; repeater rows
+      render select/email/number/boolean subfields correctly; admin review shows
+      Yes/No for booleans.

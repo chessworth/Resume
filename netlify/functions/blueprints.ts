@@ -432,12 +432,6 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
         description: "Valid Work Permit copy.",
       },
       {
-        label: "Government Issued ID",
-        category: "required",
-        description:
-          "Driver’s License, Aadhaar Card, National Identity Card, etc.",
-      },
-      {
         label: "Proof of financial resource (Bank Portfolio)",
         category: "required",
         description: "Bank portfolio / proof of funds.",

@@ -10,8 +10,12 @@ export type FieldType =
   | "textarea"; // NEW: Added number type for numeric inputs, and textarea for multi-line text inputs
 
 export interface QuestionValidation {
-  pattern: string;
-  message: string;
+  pattern?: string; // Regex for text/email inputs
+  message: string; // Shown when validation fails
+  min?: number; // Minimum for numeric inputs
+  max?: number; // Maximum for numeric inputs
+  minDate?: string; // ISO date or "today"
+  maxDate?: string; // ISO date or "today"
 }
 
 export interface QuestionDefinition {
@@ -44,6 +48,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "date_of_birth",
     label: "Date of Birth",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   email_address: {
     id: "email_address",
@@ -104,6 +109,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "marriage_date",
     label: "Date of Marriage",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   // --- CONTACT & ADDRESS ---
   current_address: {
@@ -152,6 +158,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "recent_entry_date",
     label: "Date of most recent entry to Canada",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   recent_entry_place: {
     id: "recent_entry_place",
@@ -267,13 +274,14 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     placeholder: "Leave blank if you answered NO to all",
   },
   // --- SPOUSAL: PERSONAL DETAILS ---
-  height: { id: "height", label: "Height (in cm)", type: "number" },
+  height: { id: "height", label: "Height (in cm)", type: "number", validation: { min: 50, max: 250, message: "Height must be between 50 and 250 cm." } },
   eye_color: { id: "eye_color", label: "Eye colour", type: "text" },
   nationality: { id: "nationality", label: "Nationality", type: "text" },
   uci_number: {
     id: "uci_number",
     label: "UCI number (if valid)",
     type: "text",
+    validation: { pattern: "^\\d{8,10}$", message: "UCI must be between 8 and 10 digits (e.g., 11112222 or 1111222233)" },
   },
   place_of_birth: {
     id: "place_of_birth",
@@ -300,6 +308,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "date_attained_status",
     label: "Date on which you attained this status",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
 
   // --- SPOUSAL: RELATIONSHIP & MEETINGS ---
@@ -312,6 +321,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "first_met_date",
     label: "Date when you both met for the first time",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   first_met_place: {
     id: "first_met_place",
@@ -369,16 +379,19 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "sponsor_edu_elementary",
     label: "Number of years in Elementary",
     type: "number",
+    validation: { min: 0, max: 25, message: "Enter a number of years between 0 and 25." },
   },
   sponsor_edu_highschool: {
     id: "sponsor_edu_highschool",
     label: "Number of years in High School",
     type: "number",
+    validation: { min: 0, max: 25, message: "Enter a number of years between 0 and 25." },
   },
   sponsor_edu_college: {
     id: "sponsor_edu_college",
     label: "Number of years in College or Uni",
     type: "number",
+    validation: { min: 0, max: 25, message: "Enter a number of years between 0 and 25." },
   },
 
   // --- BASE TEMPLATES FOR REPEATERS ---
@@ -393,16 +406,19 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "prev_spouse_dob",
     label: "Date of Birth of spouse",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   prev_marriage_date: {
     id: "prev_marriage_date",
     label: "Marriage Date",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   prev_marriage_end: {
     id: "prev_marriage_end",
     label: "Relationship End date",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   prev_marriage_reason: {
     id: "prev_marriage_reason",
@@ -411,20 +427,25 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   },
 
   // Travel
-  travel_from: { id: "travel_from", label: "From (YYYY-MM)", type: "text" }, // Using text for YYYY-MM standard or can use date
-  travel_to: { id: "travel_to", label: "To (YYYY-MM)", type: "text" },
+  travel_from: { id: "travel_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } }, // Using text for YYYY-MM standard or can use date
+  travel_to: { id: "travel_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
   travel_country: { id: "travel_country", label: "Country", type: "text" },
   travel_city: { id: "travel_city", label: "City", type: "text" },
   travel_purpose: { id: "travel_purpose", label: "Purpose", type: "text" },
 
   // Family Member
   fam_name: { id: "fam_name", label: "Name", type: "text" },
-  fam_dob: { id: "fam_dob", label: "Date of Birth", type: "date" },
+  fam_dob: { id: "fam_dob", label: "Date of Birth", type: "date", validation: { maxDate: "today", message: "Date cannot be in the future." } },
   fam_pob: { id: "fam_pob", label: "Place of Birth", type: "text" },
   fam_address: { id: "fam_address", label: "Address", type: "text" },
-  fam_marital: { id: "fam_marital", label: "Marital Status", type: "text" },
+  fam_marital: {
+    id: "fam_marital",
+    label: "Marital Status",
+    type: "select",
+    options: ["Single", "Married", "Common-law", "Divorced", "Widowed", "Separated"],
+  },
   fam_occupation: { id: "fam_occupation", label: "Occupation", type: "text" },
-  fam_email: { id: "fam_email", label: "Email", type: "text" },
+  fam_email: { id: "fam_email", label: "Email", type: "email", validation: { pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message: "Please enter a valid email address (e.g., client@example.com)" } },
   fam_relationship: {
     id: "fam_relationship",
     label: "Relationship to you",
@@ -432,8 +453,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   },
 
   // Personal History (10 Years)
-  hist_from: { id: "hist_from", label: "From (YYYY-MM)", type: "text" },
-  hist_to: { id: "hist_to", label: "To (YYYY-MM)", type: "text" },
+  hist_from: { id: "hist_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
+  hist_to: { id: "hist_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
   hist_occupation: {
     id: "hist_occupation",
     label: "Occupation/Activity",
@@ -454,8 +475,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   hist_address: { id: "hist_address", label: "Address", type: "text" },
 
   // Address History
-  addr_from: { id: "addr_from", label: "From (DD MM YY)", type: "text" },
-  addr_to: { id: "addr_to", label: "To (DD MM YY)", type: "text" },
+  addr_from: { id: "addr_from", label: "From (MM/YYYY)", type: "text", validation: { pattern: "^(0[1-9]|1[0-2])\\/(19|20)\\d{2}$|^(0[1-9]|[12]\\d|3[01])\\/(0[1-9]|1[0-2])\\/(19|20)\\d{2}$", message: "Enter date as MM/YYYY (DD/MM/YYYY also accepted)." } },
+  addr_to: { id: "addr_to", label: "To (MM/YYYY)", type: "text", validation: { pattern: "^(0[1-9]|1[0-2])\\/(19|20)\\d{2}$|^(0[1-9]|[12]\\d|3[01])\\/(0[1-9]|1[0-2])\\/(19|20)\\d{2}$", message: "Enter date as MM/YYYY (DD/MM/YYYY also accepted)." } },
   addr_location: {
     id: "addr_location",
     label: "Where lived / Address",
@@ -465,16 +486,17 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   // Sponsor Employment
   emp_name: { id: "emp_name", label: "Employer name", type: "text" },
   emp_address: { id: "emp_address", label: "Employer address", type: "text" },
-  emp_phone: { id: "emp_phone", label: "Employer phone number", type: "text" },
+  emp_phone: { id: "emp_phone", label: "Employer phone number", type: "text", validation: { pattern: "^\\+?[0-9\\-\\s()]{10,15}$", message: "Please enter a valid phone number (e.g., 416-555-1234)" } },
   emp_income: {
     id: "emp_income",
     label: "Monthly income (before taxes)",
-    type: "text",
+    type: "number",
+    validation: { min: 0, message: "Enter a monthly income of 0 or more." },
   },
 
   // Dependents / Past Sponsorships
   dep_name: { id: "dep_name", label: "Name", type: "text" },
-  dep_dob: { id: "dep_dob", label: "Date of Birth", type: "date" },
+  dep_dob: { id: "dep_dob", label: "Date of Birth", type: "date", validation: { maxDate: "today", message: "Date cannot be in the future." } },
   dep_details: {
     id: "dep_details",
     label: "Details (Relationship / Sponsored Status)",
@@ -487,7 +509,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     label: "Ceremony (e.g., Roka, Reception)",
     type: "text",
   },
-  ceremony_date: { id: "ceremony_date", label: "Date", type: "date" },
+  ceremony_date: { id: "ceremony_date", label: "Date", type: "date", validation: { maxDate: "today", message: "Date cannot be in the future." } },
   ceremony_address: {
     id: "ceremony_address",
     label: "Address of event",
@@ -496,7 +518,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   ceremony_guests: {
     id: "ceremony_guests",
     label: "Number of guests",
-    type: "text",
+    type: "number",
+    validation: { min: 0, max: 1000, message: "Enter a number of guests between 0 and 1000." },
   },
 
   // --- REPEATERS ---
@@ -632,11 +655,13 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "passport_issue_date",
     label: "Passport Issue Date",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   passport_expiry_date: {
     id: "passport_expiry_date",
     label: "Passport Expiry Date",
     type: "date",
+    validation: { minDate: "today", message: "Passport expiry date cannot be in the past." },
   },
   citizenship_country: {
     id: "citizenship_country",
@@ -649,6 +674,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     label: "How many funds do you have in your bank account? (in CAD)",
     type: "number",
     placeholder: "e.g., 15000",
+    validation: { min: 0, message: "Enter an amount of 0 or more." },
   },
   biometrics_completed: {
     id: "biometrics_completed",
@@ -678,11 +704,13 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "lang_test_date",
     label: "Date of Language Test",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   lang_test_result_date: {
     id: "lang_test_result_date",
     label: "Date of Test Results",
     type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
   },
   lang_test_cert_num: {
     id: "lang_test_cert_num",
@@ -690,10 +718,10 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     type: "text",
     placeholder: "e.g., 123456-ABCDEF",
   },
-  lang_speaking: { id: "lang_speaking", label: "Speaking Score", type: "number" },
-  lang_reading: { id: "lang_reading", label: "Reading Score", type: "number" },
-  lang_listening: { id: "lang_listening", label: "Listening Score", type: "number" },
-  lang_writing: { id: "lang_writing", label: "Writing Score", type: "number" },
+  lang_speaking: { id: "lang_speaking", label: "Speaking Score", type: "number", validation: { min: 0, max: 12, message: "Enter a score between 0 and 12." } },
+  lang_reading: { id: "lang_reading", label: "Reading Score", type: "number", validation: { min: 0, max: 12, message: "Enter a score between 0 and 12." } },
+  lang_listening: { id: "lang_listening", label: "Listening Score", type: "number", validation: { min: 0, max: 12, message: "Enter a score between 0 and 12." } },
+  lang_writing: { id: "lang_writing", label: "Writing Score", type: "number", validation: { min: 0, max: 12, message: "Enter a score between 0 and 12." } },
 
   // Custom Express Entry Education Subfields
   ee_field_of_education: {
