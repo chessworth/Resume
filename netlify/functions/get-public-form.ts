@@ -1,4 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
+import { attachDocumentDescriptions } from "./documentDescriptions";
 
 const supabase = createClient(process.env.IMM_URL!, process.env.IMM_SECRET!);
 
@@ -23,9 +24,18 @@ const handler = async (event: any) => {
 
     if (docError) throw docError;
 
+    const { data: fileRow } = await supabase
+      .from("files")
+      .select("type")
+      .eq("id", data.file_id)
+      .single();
+
     return {
       statusCode: 200,
-      body: JSON.stringify({ form: data.sections, documents: docs }),
+      body: JSON.stringify({
+        form: data.sections,
+        documents: attachDocumentDescriptions(docs, fileRow?.type),
+      }),
     };
   } catch (error: any) {
     return {

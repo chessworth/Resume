@@ -38,7 +38,6 @@ const handler = async (event: any) => {
       file_id: fileId,
       label: doc.label,
       category: doc.category,
-      description: doc.description || "",
       is_completed: false,
     }));
 

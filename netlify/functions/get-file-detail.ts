@@ -1,5 +1,6 @@
 // netlify/functions/get-file-detail.ts
 import { createClient } from "@supabase/supabase-js";
+import { attachDocumentDescriptions } from "./documentDescriptions";
 
 const supabase = createClient(process.env.IMM_URL!, process.env.IMM_SECRET!);
 
@@ -24,7 +25,7 @@ const handler = async (event: any) => {
       body: JSON.stringify({
         file: fileRes.data,
         tasks: tasksRes.data,
-        documents: docsRes.data,
+        documents: attachDocumentDescriptions(docsRes.data, fileRes.data?.type),
         clientForm: formRes.data,
       }),
     };

@@ -65,7 +65,7 @@ started, so they have no test entries yet.
 
 | 32 | Admin DocumentChecklist adds auto-generated pending documents textbox: "The following documents are still pending - " + numbered list of unchecked docs, "Optional - " prefix for optional docs, label + short description; updates on checkbox changes; fallback description when absent; fixed remove-document state bug | `DocumentChecklist.tsx`, `immigration.css` | Done — tsc clean | TODO | Copy-paste ready pendency message. |
 | 33 | Added short descriptions to every blueprint document that lacked one (PGWP, Study Permit, Visitor Visa, Super Visa, Spousal legacy/Inland/Outland) so pending list always has explanations | `netlify/functions/blueprints.ts` | Done — esbuild compile; verified 0 documents missing description across all blueprint types | TODO | |
-| 34 | `create-file.ts` now stores `description` from blueprint docs when creating a file (previously dropped, so pending message always used fallback) | `netlify/functions/create-file.ts` | Done — esbuild compile | TODO | Needed for document explanations in pending message. |
+| 34 | Document descriptions attached at read time: new `documentDescriptions.ts` helper enriches docs in `get-file-detail.ts` and `get-public-form.ts` from blueprint labels; reverted create-file description insertion because documents table has no description column | `documentDescriptions.ts`, `get-file-detail.ts`, `get-public-form.ts`, `create-file.ts` | Done — esbuild compile; helper tested locally | TODO | Existing stored docs and custom docs without descriptions get fallback text. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
