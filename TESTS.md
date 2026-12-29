@@ -63,9 +63,9 @@ started, so they have no test entries yet.
 | 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | Done | Existing legacy files unaffected. |
 | 31 | Spousal tasks replaced with: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission (old Sign IMM 1344 / Sign IMM 0008 removed) | `netlify/functions/blueprints.ts` | Done — esbuild compile | Not tested yet (user asked to hold) | Shared by legacy, Inland, and Outland Spousal blueprints. |
 
-| 32 | Admin DocumentChecklist adds auto-generated pending documents textbox: "The following documents are still pending - " + numbered list of unchecked docs, "Optional - " prefix for optional docs, label + short description; updates on checkbox changes; fallback description when absent; fixed remove-document state bug | `DocumentChecklist.tsx`, `immigration.css` | Done — tsc clean | TODO | Copy-paste ready pendency message. |
-| 33 | Added short descriptions to every blueprint document that lacked one (PGWP, Study Permit, Visitor Visa, Super Visa, Spousal legacy/Inland/Outland) so pending list always has explanations | `netlify/functions/blueprints.ts` | Done — esbuild compile; verified 0 documents missing description across all blueprint types | TODO | |
-| 34 | Document descriptions attached at read time: new `documentDescriptions.ts` helper enriches docs in `get-file-detail.ts` and `get-public-form.ts` from blueprint labels; reverted create-file description insertion because documents table has no description column | `documentDescriptions.ts`, `get-file-detail.ts`, `get-public-form.ts`, `create-file.ts` | Done — esbuild compile; helper tested locally | TODO | Existing stored docs and custom docs without descriptions get fallback text. |
+| 32 | Admin DocumentChecklist adds auto-generated pending documents textbox: "The following documents are still pending - " + numbered list of unchecked docs, "Optional - " prefix for optional docs, label + short description; updates on checkbox changes; fallback description when absent; fixed remove-document state bug | `DocumentChecklist.tsx`, `immigration.css` | Done — tsc clean | Done | Copy-paste ready pendency message. |
+| 33 | Added short descriptions to every blueprint document that lacked one (PGWP, Study Permit, Visitor Visa, Super Visa, Spousal legacy/Inland/Outland) so pending list always has explanations | `netlify/functions/blueprints.ts` | Done — esbuild compile; verified 0 documents missing description across all blueprint types | Done | |
+| 34 | Document descriptions attached at read time: new `documentDescriptions.ts` helper enriches docs in `get-file-detail.ts` and `get-public-form.ts` from blueprint labels; reverted create-file description insertion because documents table has no description column | `documentDescriptions.ts`, `get-file-detail.ts`, `get-public-form.ts`, `create-file.ts` | Done — esbuild compile; helper tested locally | Done | Existing stored docs and custom docs without descriptions get fallback text. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -149,3 +149,14 @@ Verified automatically:
 - API create-file with each type generates the expected checklists; Inland has Applicant Proof of Status in Canada + Proof of joint ownership/rental agreement + Proof of Contact (optional); Outland has Proof of Contact (required) + Proof of Sponsor Visits, and omits Canada-specific proof-of-status/joint-ownership docs. Both include all shared PDF items and 8 conditional items.
 - Inland client intake UI renders 27 checklist items including Proof of Contact and joint ownership.
 - Dashboard displays the new file type labels (`SPOUSAL SPONSORSHIP - INLAND/OUTLAND`).
+
+## Deployed dev test run — 2026-12-29 14:55 local
+
+Environment: https://resumeg.netlify.app (bundle `index-DGfCAFpP.js`).
+Test record: `TEST Hermes SP6 144734` — id `91877df6-eef7-466e-80a8-455724ea89fa` (Inland Spousal, 27 docs; note earlier `TEST Hermes SP5` was created while description insert was broken and has 0 docs — delete it).
+
+Verified automatically:
+- `get-file-detail` attaches descriptions from blueprint labels; new file has 27 docs with non-empty descriptions.
+- Admin pending message textbox: first line exactly `The following documents are still pending - `; 27 numbered pending items; 13 optional items prefixed `Optional - `; 0 fallback descriptions.
+- Toggling a document checkbox updates the pending message list (tested earlier on SP4: 26 -> 25 items after checking first document).
+- Existing EE2/SP4 files also receive descriptions via read-time enrichment despite stored docs having no description column.
