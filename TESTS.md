@@ -54,6 +54,9 @@ started, so they have no test entries yet.
 | 24 | Personal history: removed Address, added Country; address history: replaced single Address with Street Number, Street Name, City, State/Province, Country, Postal Code | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; personal/address repeater subfields verified | Done | Shared repeaters affect both EE and Spousal. |
 | 25 | All month-year-only fields unified to `YYYY-MM`: address From/To labels changed from MM/YYYY to YYYY-MM; address validation accepts YYYY-MM or YYYY-MM-DD (optional day); travel/education/employment already YYYY-MM | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; regex tested | Done | Personal history keeps optional day label `(YYYY-MM, day optional)`. |
 
+| 26 | Flexible date parsing for all month-year fields (`hist_*`, `addr_*`, `travel_*`, `edu_*`): accepts optional day, separators `- / . \` and spaces, month-first and compact forms; month-year fields validate via `parseFlexibleDate` instead of regex | `dateFormat.ts`, `questionsRegistry.ts`, `ClientIntake.tsx` | Done — tsc clean; parser tests cover backslash/space/dot/slash/day-first/month-first/compact/invalid dates | TODO | Admin uses normalizer; see row 27. |
+| 27 | Admin display normalizes dates for copy/paste: full dates -> `YYYY-MM-DD` (IRCC / HTML date value), month-year -> `YYYY-MM` (or `YYYY-MM-DD` when day supplied); copy button copies normalized value | `dateFormat.ts`, `FileDetail.tsx` | Done — tsc clean; formatDateForAdmin output verified | TODO | Chromium native date input blocks paste; IRCC expects YYYY-MM-DD. |
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).

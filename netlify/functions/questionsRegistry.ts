@@ -427,8 +427,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   },
 
   // Travel
-  travel_from: { id: "travel_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } }, // Using text for YYYY-MM standard or can use date
-  travel_to: { id: "travel_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
+  travel_from: { id: "travel_from", label: "From (YYYY-MM)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } }, // Using text for YYYY-MM standard or can use date
+  travel_to: { id: "travel_to", label: "To (YYYY-MM)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } },
   travel_country: { id: "travel_country", label: "Country", type: "text" },
   travel_city: { id: "travel_city", label: "City", type: "text" },
   travel_purpose: { id: "travel_purpose", label: "Purpose", type: "text" },
@@ -453,8 +453,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   },
 
   // Personal History (10 Years)
-  hist_from: { id: "hist_from", label: "From (YYYY-MM, day optional)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
-  hist_to: { id: "hist_to", label: "To (YYYY-MM, day optional)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
+  hist_from: { id: "hist_from", label: "From (YYYY-MM, day optional)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } },
+  hist_to: { id: "hist_to", label: "To (YYYY-MM, day optional)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } },
   hist_occupation: {
     id: "hist_occupation",
     label: "Occupation/Activity",
@@ -476,8 +476,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   hist_address: { id: "hist_address", label: "Address", type: "text" },
 
   // Address History
-  addr_from: { id: "addr_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
-  addr_to: { id: "addr_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
+  addr_from: { id: "addr_from", label: "From (YYYY-MM)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } },
+  addr_to: { id: "addr_to", label: "To (YYYY-MM)", type: "text", validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." } },
   addr_location: {
     id: "addr_location",
     label: "Where lived / Address",
@@ -827,13 +827,13 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     id: "edu_from",
     label: "From (YYYY-MM)",
     type: "text",
-    validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." },
+    validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." },
   },
   edu_to: {
     id: "edu_to",
     label: "To (YYYY-MM)",
     type: "text",
-    validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." },
+    validation: { message: "Enter a valid date as YYYY-MM or YYYY-MM-DD (separators -, /, ., \\ are accepted)." },
   },
   edu_school_name: { id: "edu_school_name", label: "Name of School", type: "text" },
   edu_field_of_education: { id: "edu_field_of_education", label: "Field of Education", type: "text" },

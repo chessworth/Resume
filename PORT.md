@@ -117,9 +117,8 @@ These changes are for Express Entry + Spousal Sponsorship fields (B is canonical
       - `uci_number`: UCI pattern `^\d{8,10}$`
       - `emp_phone`: phone pattern (same as `phone_number`)
       - `fam_email`: email pattern
-      - `hist_from`, `hist_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$` (YYYY-MM or YYYY-MM-DD; labels `From/To (YYYY-MM, day optional)`)
-      - `travel_from`, `travel_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])$` (YYYY-MM)
-      - `addr_from`, `addr_to`: YYYY-MM or YYYY-MM-DD pattern
+      - `hist_from`, `hist_to`, `addr_from`, `addr_to`, `travel_from`, `travel_to`, `edu_from`, `edu_to`: no regex `pattern` in B; validated dynamically via `dateFormat.ts` `parseFlexibleDate` (see below).
+      - Flexible client formats accepted: YYYY-MM, optional day (YYYY-MM-DD), separators `- / . \` or spaces, month-first (MM/YYYY), day/month/full 3-part (defaults day-first), compact 6/8-digit forms (YYYYMM / YYYYMMDD); invalid calendar dates rejected.
       - `height`: 50–250; `proof_of_funds_amount`: >= 0; `lang_*` scores: 0–12;
         `sponsor_edu_elementary/highschool/college`: 0–25; `emp_income`: >= 0;
         `ceremony_guests`: 0–1000
@@ -128,6 +127,13 @@ These changes are for Express Entry + Spousal Sponsorship fields (B is canonical
         `fam_dob`, `dep_dob`, `ceremony_date`, `passport_issue_date`,
         `lang_test_date`, `lang_test_result_date`: maxDate "today"
       - `passport_expiry_date`: minDate "today"
+
+### Flexible date parsing and admin display (C)
+
+- [ ] Copy B's new `src/pages/immigrationAccelerator/dateFormat.ts` to C alongside `ClientIntake.js`/`FileDetail.js` (or port the same helpers). Exports: `MONTH_YEAR_FIELDS`, `parseFlexibleDate`, `formatDateISO`, `formatDateForAdmin`.
+- [ ] C `ClientIntake.js`: import it and route `validateField` for `MONTH_YEAR_FIELDS` through `parseFlexibleDate` instead of `RegExp`; omit the HTML `pattern` attribute for those fields.
+- [ ] C `FileDetail.js`: wrap `CopyableAnswer` with `adminDisplayValue(field, answer)` so date-type and month-year fields display normalized: full date `YYYY-MM-DD` (IRCC / HTML date value format), month-year `YYYY-MM` (or `YYYY-MM-DD` if client supplied a day). Copy button copies the normalized value.
+- [ ] Verification note: Chromium `<input type="date">` blocks native clipboard paste for all tested formats (8-digit, ISO, locale). IRCC forms expect `YYYY-MM-DD`; display that (not 8-digit) for copy/paste into text-based form fields.
 
 ### Components (C)
 

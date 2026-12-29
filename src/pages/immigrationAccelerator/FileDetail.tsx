@@ -5,6 +5,13 @@ import TaskRunner from './TaskRunner';
 import DocumentChecklist from './DocumentChecklist';
 import { ImmigrationFile, Task, Document, FileStatus, ClientForm, FormField } from './types';
 import './immigration.css';
+import { MONTH_YEAR_FIELDS, formatDateForAdmin } from './dateFormat';
+
+export const adminDisplayValue = (field: FormField, answer: any): any => {
+  if (typeof answer !== 'string' || answer.trim() === '') return answer;
+  if (field.type !== 'date' && !MONTH_YEAR_FIELDS.has(field.id)) return answer;
+  return formatDateForAdmin(answer) || answer;
+};
 
 const CopyableAnswer: React.FC<{ answer: string | boolean | any[] | null }> = ({ answer }) => {
   const [copied, setCopied] = useState(false);
@@ -119,7 +126,7 @@ const FileDetail: React.FC = () => {
             {field.subFields?.map(subField => (
               <div key={subField.id} className="form-group">
                 <label>{subField.label}</label>
-                <CopyableAnswer answer={item[subField.id]} />
+                <CopyableAnswer answer={adminDisplayValue(subField, item[subField.id])} />
               </div>
             ))}
           </div>
@@ -128,7 +135,7 @@ const FileDetail: React.FC = () => {
         return (
           <div key={field.id} className="answer-field">
             <span className="field-label">{field.label}</span>
-            <CopyableAnswer answer={field.answer} />
+            <CopyableAnswer answer={adminDisplayValue(field, field.answer)} />
           </div>
         );
       }

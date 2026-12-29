@@ -4,6 +4,7 @@ import { FormSection, Document, FormField } from './types';
 import './immigration.css';
 //import QuestionnaireRunner from './QuestionnaireRunner';
 import ClientDocumentChecklist from './ClientDocumentChecklist';
+import { MONTH_YEAR_FIELDS, parseFlexibleDate } from './dateFormat';
 
 const todayISO = () => new Date().toISOString().slice(0, 10);
 
@@ -13,6 +14,10 @@ export const validateField = (field: FormField, value: unknown): string | null =
   if (!v) return null;
   if (value === null || value === undefined || value === '') return null;
   if (Array.isArray(value)) return null;
+
+  if (MONTH_YEAR_FIELDS.has(field.id)) {
+    return parseFlexibleDate(value) ? null : v.message;
+  }
 
   if (field.type === 'number') {
     const num = typeof value === 'number' ? value : Number(value);
@@ -255,7 +260,7 @@ const ClientIntake: React.FC = () => {
             style={inputStyle}
             value={(value as string) || ''}
             placeholder={field.placeholder}
-            pattern={field.validation?.pattern}
+            pattern={MONTH_YEAR_FIELDS.has(field.id) ? undefined : field.validation?.pattern}
             title={field.validation?.message}
             aria-invalid={!!error}
             onChange={(e) => onChange(e.target.value)}
