@@ -25,8 +25,8 @@ const TaskRunner: React.FC<Props> = ({ initialTasks, onTaskToggle }) => {
     const completedTask = queue[0];
 
     try {
-      // Tell the parent (and Netlify) the task is done (passing current status: false)
-      await onTaskToggle(completedTask.id, false);
+      // Tell the parent (and Netlify) the task is done (new status: true)
+      await onTaskToggle(completedTask.id, true);
       
       // Remove from the local session queue
       setQueue(prev => prev.slice(1));

@@ -127,9 +127,8 @@ const FileDetail: React.FC = () => {
       alert('Failed to update task. Please try again.');
       return;
     }
-    // TaskRunner internal state handles the local removal, 
-    // but we update parent state to keep it in sync
-    setTasks(prev => prev.filter(t => t.id !== taskId));
+    // Keep parent state in sync with the new completed state.
+    setTasks(prev => prev.map(t => (t.id === taskId ? { ...t, is_completed: newStatus } : t)));
   };
 
    const renderFields = (fields: FormField[], sectionId: string) => {
