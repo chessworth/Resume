@@ -276,13 +276,28 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
     ],
     tasks: [
       {
-        label: "Sign IMM 1344",
-        description:
-          "Application to Sponsor, Sponsorship Agreement and Undertaking.",
+        label: "Send Initial pendency",
+        description: "Send the initial pendency list to the client.",
       },
       {
-        label: "Sign IMM 0008",
-        description: "Generic Application Form for Canada.",
+        label: "All documents verified",
+        description: "Verify all client documents are received and complete.",
+      },
+      {
+        label: "Online filled",
+        description: "Complete the online application.",
+      },
+      {
+        label: "PDF filled",
+        description: "Complete the PDF application forms.",
+      },
+      {
+        label: "Final review",
+        description: "Complete the final review of the application.",
+      },
+      {
+        label: "Ready for submission",
+        description: "Application is ready for submission.",
       },
     ],
     questionnaire: {

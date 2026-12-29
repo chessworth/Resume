@@ -201,3 +201,8 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] Add FileType values `"Spousal Sponsorship - Inland"` / `"Spousal Sponsorship - Outland"` in `types.ts` and replace the single Spousal option in `NewFileModal.tsx` with two options (default Inland).
 - [ ] C port: update `types`/modal equivalent in Next container, and add the same two derived entries in `src/utils/immigration/blueprints.js` (documents only differ; share questionnaire/tasks).
 - [ ] Dev UI test: New File modal shows both Spousal Inland and Spousal Outland; creating each generates the appropriate document checklist.
+
+
+## 7. Spousal task workflow (B → C)
+
+- [ ] Replace Spousal tasks in C `blueprints.js` (old: Sign IMM 1344, Sign IMM 0008) with, in order: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission. Applies to legacy `Spousal Sponsorship`, `Spousal Sponsorship - Inland`, and `Spousal Sponsorship - Outland` (they share `SPOUSAL_TASKS` in B).

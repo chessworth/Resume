@@ -61,6 +61,7 @@ started, so they have no test entries yet.
 
 | 29 | Spousal document checklist updated from Procedure Detail & Checklist_2026 PDF for both Inland (27 docs) and Outland (26 docs): all PDF items incl. sponsor status/income, relationship photos, proof of contact/financial support/letters/social media, conditional divorce/death/IMM5604/custody/adoption docs; Inland contact optional + joint-ownership/status docs; Outland contact required + sponsor visits | `blueprints.ts` | Done — tsc/esbuild compile; doc counts and condition variants verified | Done | Legacy `Spousal Sponsorship` key now uses Inland list. |
 | 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | Done | Existing legacy files unaffected. |
+| 31 | Spousal tasks replaced with: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission (old Sign IMM 1344 / Sign IMM 0008 removed) | `netlify/functions/blueprints.ts` | Done — esbuild compile | Not tested yet (user asked to hold) | Shared by legacy, Inland, and Outland Spousal blueprints. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
