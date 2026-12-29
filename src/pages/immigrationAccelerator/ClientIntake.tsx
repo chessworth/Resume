@@ -72,6 +72,7 @@ export const collectIssues = (sections: FormSection[]): Issue[] => {
             fieldId: field.id,
             label: field.label,
             message: 'Please add at least one entry.',
+            inline: true,
           });
         }
         items.forEach((item: any, index: number) => {
@@ -495,8 +496,7 @@ const ClientIntake: React.FC = () => {
                     .filter(issue =>
                       issue.sectionId === section.id &&
                       issue.fieldId === field.id &&
-                      (issue.label === field.label || issue.label.startsWith(`${field.label} #`)) &&
-                      !issue.label.includes('(')
+                      issue.inline
                     )
                     .map(issue => issue.message);
                   return (

@@ -6,6 +6,7 @@ export interface Issue {
   fieldId: string;
   label: string;
   message: string;
+  inline?: boolean;
 }
 
 const EE_BG_KEYS = [
@@ -163,6 +164,7 @@ export const collectChronologyIssues = (sections: FormSection[]): Issue[] => {
               fieldId: field.id,
               label: `${field.label} #${index + 1}`,
               message: 'From date must be before To date.',
+              inline: true,
             });
           } else {
             intervals.push({ start, end, fromStr: formatDateISO(from), toStr: formatDateISO(to) });
@@ -181,6 +183,7 @@ export const collectChronologyIssues = (sections: FormSection[]): Issue[] => {
                 fieldId: field.id,
                 label: field.label,
                 message: `Overlapping entries: ${prev.toStr} and ${next.fromStr}. Please remove any gaps or overlaps.`,
+                inline: true,
               });
             } else if (next.start > prev.end + 1) {
               issues.push({
@@ -188,6 +191,7 @@ export const collectChronologyIssues = (sections: FormSection[]): Issue[] => {
                 fieldId: field.id,
                 label: field.label,
                 message: `Gap between ${prev.toStr} and ${next.fromStr}. Please remove any gaps or overlaps.`,
+                inline: true,
               });
             }
           }
@@ -205,6 +209,7 @@ export const collectChronologyIssues = (sections: FormSection[]): Issue[] => {
               fieldId: field.id,
               label: `${field.label} #${index + 1}`,
               message: rule.message,
+              inline: true,
             });
           }
         });
