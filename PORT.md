@@ -112,7 +112,8 @@ These changes are for Express Entry + Spousal Sponsorship fields (B is canonical
       - `uci_number`: UCI pattern `^\d{8,10}$`
       - `emp_phone`: phone pattern (same as `phone_number`)
       - `fam_email`: email pattern
-      - `hist_from`, `hist_to`, `travel_from`, `travel_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])$` (YYYY-MM)
+      - `hist_from`, `hist_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$` (YYYY-MM or YYYY-MM-DD; labels `From/To (YYYY-MM, day optional)`)
+      - `travel_from`, `travel_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])$` (YYYY-MM)
       - `addr_from`, `addr_to`: MM/YYYY or DD/MM/YYYY pattern
       - `height`: 50–250; `proof_of_funds_amount`: >= 0; `lang_*` scores: 0–12;
         `sponsor_edu_elementary/highschool/college`: 0–25; `emp_income`: >= 0;

@@ -453,8 +453,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   },
 
   // Personal History (10 Years)
-  hist_from: { id: "hist_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
-  hist_to: { id: "hist_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." } },
+  hist_from: { id: "hist_from", label: "From (YYYY-MM, day optional)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
+  hist_to: { id: "hist_to", label: "To (YYYY-MM, day optional)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
   hist_occupation: {
     id: "hist_occupation",
     label: "Occupation/Activity",

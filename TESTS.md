@@ -25,6 +25,8 @@ questionnaire section) and tick off the Dev UI column for every open item.
 | 13 | Repeater subfields now render/validate all field types (text, email, number, textarea, date, boolean Yes/No, select) instead of text/date only | `ClientIntake.tsx` | Done — tsc clean; family subfield types verified (fam_marital select, fam_email email) | TODO | |
 | 14 | Admin FileDetail answer display fix: booleans show Yes/No (false is not "Not answered"), empty arrays show "Not answered", arrays join with commas, repeater arrays guarded | `FileDetail.tsx` | Done — tsc clean | TODO | |
 
+| 15 | Personal history From/To now accept optional day: labels `From/To (YYYY-MM, day optional)`, validation accepts YYYY-MM or YYYY-MM-DD | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; regex tested with month-only and full-date values | TODO | Shared `hist_from`/`hist_to` also used by Sponsor Employment History in Spousal. |
+
 ## Pending port items (not code changes yet)
 
 See `PORT.md` — remaining B → C sync items are tracked there and are not
