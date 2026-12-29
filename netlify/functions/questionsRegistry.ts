@@ -64,8 +64,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     validation: {
       // Allows 8 to 10 digits, no hyphens or spaces. Adjusted to accept 8-10 digits as per the requirement.
       pattern: "^\\d{8,10}$",
-      message:
-        "UCI must be between 8 and 10 digits (e.g., 1111-2222 or 11112222)",
+      message: "UCI must be between 8 and 10 digits (e.g., 11112222 or 1111222233)",
     },
   },
   passport_num: {
@@ -321,7 +320,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   marriage_type: {
     id: "marriage_type",
     label: "Is this a Love marriage or Arranged setup?",
-    type: "text",
+    type: "select",
+    options: ["Love", "Arranged", "Both"],
   },
   parents_present_at_wedding: {
     id: "parents_present_at_wedding",
