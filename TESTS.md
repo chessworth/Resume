@@ -61,7 +61,7 @@ started, so they have no test entries yet.
 
 | 29 | Spousal document checklist updated from Procedure Detail & Checklist_2026 PDF for both Inland (27 docs) and Outland (26 docs): all PDF items incl. sponsor status/income, relationship photos, proof of contact/financial support/letters/social media, conditional divorce/death/IMM5604/custody/adoption docs; Inland contact optional + joint-ownership/status docs; Outland contact required + sponsor visits | `blueprints.ts` | Done — tsc/esbuild compile; doc counts and condition variants verified | Done | Legacy `Spousal Sponsorship` key now uses Inland list. |
 | 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | Done | Existing legacy files unaffected. |
-| 31 | Spousal tasks replaced with: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission (old Sign IMM 1344 / Sign IMM 0008 removed) | `netlify/functions/blueprints.ts` | Done — esbuild compile | Not tested yet (user asked to hold) | Shared by legacy, Inland, and Outland Spousal blueprints. |
+| 31 | Spousal tasks replaced with: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission (old Sign IMM 1344 / Sign IMM 0008 removed) | `netlify/functions/blueprints.ts` | Done — esbuild compile | Done — all 6 clicked through TaskRunner UI after task-status fix (962a7f1) | Shared by legacy, Inland, and Outland Spousal blueprints. |
 
 | 32 | Admin DocumentChecklist adds auto-generated pending documents textbox: "The following documents are still pending - " + numbered list of unchecked docs, "Optional - " prefix for optional docs, label + short description; updates on checkbox changes; fallback description when absent; fixed remove-document state bug | `DocumentChecklist.tsx`, `immigration.css` | Done — tsc clean | Done | Copy-paste ready pendency message. |
 | 33 | Added short descriptions to every blueprint document that lacked one (PGWP, Study Permit, Visitor Visa, Super Visa, Spousal legacy/Inland/Outland) so pending list always has explanations | `netlify/functions/blueprints.ts` | Done — esbuild compile; verified 0 documents missing description across all blueprint types | Done | |
@@ -72,6 +72,7 @@ started, so they have no test entries yet.
 | 37 | Reliability + archive: create-file validates/checks inserts and rolls back with detailed errors; get-file-detail returns 400/404/500 with part errors; UI shows errors in NewFileModal/FileDetail/Accelerator/checklists with retries/alerts; `Archived` status + dashboard Show archived toggle | `create-file.ts`, `get-file-detail.ts`, `NewFileModal.tsx`, `FileDetail.tsx`, `Accelerator.tsx`, `DocumentChecklist.tsx`, `ClientDocumentChecklist.tsx`, `types.ts` | Done — tsc + function esbuild clean | Done | Audit trail requires DB table migration. |
 | 38 | Client intake UX: progress bar + answered count, section anchor nav, saved/unsaved status, top error summary with field links, save error banner, responsive mobile styles | `ClientIntake.tsx`, `immigration.css` | Done — tsc clean | Done | |
 | 39 | Fix inline chronology error display under repeaters (Issue.inline flag; avoids excluding labels containing parentheses) | `formRules.ts`, `ClientIntake.tsx` | Done — tsc clean; local tests all passed | Done — deployed retest | |
+| 40 | Fix TaskRunner Mark Complete passing false status (now passes true) and FileDetail keep completed task in parent state; task completion now persists | `TaskRunner.tsx`, `FileDetail.tsx` | Done — tsc/esbuild clean | Done — 6/6 Spousal tasks persisted in DB (SP7) | Also ported to C side branch (d8d1715). |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -181,3 +182,16 @@ Verified automatically:
 - Save normalization: stored `addr_from: 2024-06-15` (from `15\06\2024`), `addr_to: 2024-07`, hist dates canonical.
 - Reliability UI: bogus admin URL shows `Could not load file` error state + Retry; simulated create-file 500 shows modal error; archived SP5 hidden by default and shown with Show archived; get-public-form docs include descriptions.
 - Mobile 390px: scrollWidth == innerWidth (no horizontal overflow), section nav flex-direction column.
+
+## Second-list verification on B — 2026-12-29 15:35 local
+
+Test records: SP7 (id `abc0624f-4cd1-48d7-9a56-ec1a6ca14b8c`, token `57c02e74-8cf6-45ed-89d6-0132cc3f3617`), EE3 (id `1fcfa507-e307-49f2-a099-36ae5dfa830e`, token `6711bcb3-75be-4979-baf5-582dbb0c70d2`).
+
+Verified automatically on deployed dev:
+- Overlap UI: changing personal-history From to overlap shows top summary + inline block error, clears when restored contiguous.
+- Cross-field UI: Sponsor DOB 2020-01-01 / PA DOB 2021-01-01 with marriage date 2010-01-01 shows both "Date of Marriage cannot be before Sponsor Date of Birth" and "... Principal Applicant Date of Birth"; clears after resetting dates.
+- EE `bg_explanation`: hidden initially; setting tuberculosis Yes reveals textarea + required asterisk + required error inline and in summary; setting No hides and clears.
+- Conditional repeater subfields: setting Previous Marriages Yes + adding row shows required errors for all 5 subfields (summary + inline); setting No clears.
+- Intake save-failure banner: simulated update-public-form 500 shows `Could not save: Simulated save failure for test`, footer `Save failed`, button stays `Save Progress`; restoring fetch and saving shows `Last saved at ...` and clears banner.
+- TaskRunner bug found and fixed (962a7f1): Mark Complete previously sent `is_completed: false`; after fix clicked all 6 Spousal tasks -> UI 6/6 Completed, queue clear, API `get-file-detail` shows all 6 is_completed true.
+- create-file rollback logic verified with esbuild + mocked Supabase: simulated tasks insert failure returns 500 detailed error and deletes tasks, documents, client_forms, files in order for FILE123.
