@@ -78,6 +78,9 @@ started, so they have no test entries yet.
 || 41 | Spousal PDF form filling (IMM 1344 + IMM 5532) client-side: XFA datasets XML filler (pdf-lib), section-aware answer adapter, versioned manifest with template SHA-256 verification + missing-path errors, declarative mappings for both forms, admin panel with per-form Download filled PDF buttons | `src/pages/immigrationAccelerator/pdfForms/*`, `SpousalPdfForms.tsx`, `FileDetail.tsx`, `immigration.css`, `public/forms/spousal/*` | Done — tsc clean; vite build clean; Node fill test 45 assignments IMM 1344 + 86 IMM 5532 with 0 missing paths; PureField flatten + pypdf text check confirms values render on correct pages | Pending — deployed test | Templates pinned by version + hash; README documents update procedure. |
 
 
+
+|| 42 | Sponsor address changed to structured categories (P.O. box, apt/unit, street number, street name, city/town, province/state, postal code, country) in Spousal intake; IMM 1344 mapping now fills both mailing and residential address blocks with IRCC country/province LOV codes and legacy `current_address` fallback | `questionsRegistry.ts`, `blueprints.ts`, `pdfForms/mappings/imm1344.ts`, `pdfForms/README.md` | Done — tsc clean; `sponsor_personal_info` has 8 structured fields and no `current_address`; IMM 1344 fill test 59 assignments, 0 missing paths; PureField flatten confirms PO Box/Unit/Street/City/Country/ON/Postal in both mailing and residential blocks | Pending — deployed test | Sponsor address structured; PA `current_address` unchanged. |
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).

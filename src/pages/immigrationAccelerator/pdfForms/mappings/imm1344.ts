@@ -1,4 +1,34 @@
 import { AnswerContext, parseFormDate, splitName } from "../answerContext";
+
+// IRCC IMM 1344 uses coded values for the Country and Province/State choice lists.
+const CA_PROVINCE_CODES: Record<string, string> = {
+  AB: "09", BC: "11", MB: "07", NB: "04", NL: "01", NS: "03", NT: "10",
+  NU: "64", ON: "06", PE: "02", QC: "05", SK: "08", YT: "12",
+};
+const CA_PROVINCE_NAMES: Record<string, string> = {
+  alberta: "09", "british columbia": "11", manitoba: "07", "new brunswick": "04",
+  "newfoundland and labrador": "01", newfoundland: "01", "nova scotia": "03",
+  "northwest territories": "10", nunavut: "64", ontario: "06",
+  "prince edward island": "02", quebec: "05", "québec": "05", saskatchewan: "08", yukon: "12",
+};
+const isCanada = (value: string) => /^(canada|ca|can)$/i.test(value.trim());
+const pdfCountryValue = (raw: string): string => {
+  const value = raw.trim();
+  if (!value) return "";
+  return isCanada(value) ? "511" : value;
+};
+const pdfProvinceValue = (raw: string, countryRaw: string): string => {
+  const value = raw.trim();
+  if (!value) return "";
+  const country = countryRaw.trim();
+  if (!country || isCanada(country)) {
+    const abbrev = value.toUpperCase();
+    if (CA_PROVINCE_CODES[abbrev]) return CA_PROVINCE_CODES[abbrev];
+    const byName = CA_PROVINCE_NAMES[value.toLowerCase()];
+    if (byName) return byName;
+  }
+  return value;
+};
 import { PdfAssignment, PdfFormBuildOptions } from "../types";
 
 const buildImm1344Assignments = (
@@ -84,11 +114,47 @@ const buildImm1344Assignments = (
     }
   }
 
-  // Sponsor contact details. The intake stores one free-form address line; place it in the street field.
-  const address = ctx.text("current_address", sponsorSection);
-  if (address) {
-    add("form1/Part1/SponsorContactInfo/q1/AddressRow1/Streetname", address);
-    add("form1/Part1/SponsorContactInfo/q2/SameAsMailingIndicator", "Y");
+  // Sponsor contact details: structured address fields map to the IMM 1344 mailing and residential blocks.
+  const addressParts = {
+    poBox: ctx.text("sponsor_address_po_box", sponsorSection),
+    aptUnit: ctx.text("sponsor_address_apt_unit", sponsorSection),
+    streetNumber: ctx.text("sponsor_address_street_number", sponsorSection),
+    streetName: ctx.text("sponsor_address_street_name", sponsorSection),
+    city: ctx.text("sponsor_address_city", sponsorSection),
+    provinceState: ctx.text("sponsor_address_province_state", sponsorSection),
+    postalCode: ctx.text("sponsor_address_postal_code", sponsorSection),
+    country: ctx.text("sponsor_address_country", sponsorSection),
+  };
+  const hasStructuredAddress = Object.values(addressParts).some((v) => v.trim() !== "");
+  if (hasStructuredAddress) {
+    const country = pdfCountryValue(addressParts.country);
+    const province = pdfProvinceValue(addressParts.provinceState, addressParts.country);
+    const mailing = "form1/Part1/SponsorContactInfo/q1";
+    add(`${mailing}/AddressRow1/POBox`, addressParts.poBox);
+    add(`${mailing}/AddressRow1/AptUnit`, addressParts.aptUnit);
+    add(`${mailing}/AddressRow1/StreetNum`, addressParts.streetNumber);
+    add(`${mailing}/AddressRow1/Streetname`, addressParts.streetName);
+    add(`${mailing}/AddressRow2/CityTown`, addressParts.city);
+    add(`${mailing}/AddressRow2/Country`, country);
+    add(`${mailing}/AddressRow2/ProvinceState`, province);
+    add(`${mailing}/AddressRow2/PostalCode`, addressParts.postalCode);
+
+    const residential = "form1/Part1/SponsorContactInfo/q2";
+    add(`${residential}/ResidentialAddressRow1/AptUnit`, addressParts.aptUnit);
+    add(`${residential}/ResidentialAddressRow1/StreetNum`, addressParts.streetNumber);
+    add(`${residential}/ResidentialAddressRow1/Streetname`, addressParts.streetName);
+    add(`${residential}/ResidentialAddressRow1/CityTown`, addressParts.city);
+    add(`${residential}/ResidentialAddressRow2/Country`, country);
+    add(`${residential}/ResidentialAddressRow2/ProvinceState`, province);
+    add(`${residential}/ResidentialAddressRow2/PostalCode`, addressParts.postalCode);
+    add(`${residential}/SameAsMailingIndicator`, "Y");
+  } else {
+    // Backward compatibility for files created before structured sponsor address fields existed.
+    const legacyAddress = ctx.text("current_address", sponsorSection);
+    if (legacyAddress) {
+      add("form1/Part1/SponsorContactInfo/q1/AddressRow1/Streetname", legacyAddress);
+      add("form1/Part1/SponsorContactInfo/q2/SameAsMailingIndicator", "Y");
+    }
   }
   const phone = ctx.text("phone_number", sponsorSection);
   if (phone) {

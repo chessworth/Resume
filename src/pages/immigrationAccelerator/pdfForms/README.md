@@ -20,7 +20,7 @@ Important consequences:
 - Do **not** call `pdfDoc.getForm()` on these templates; `pdf-lib` strips XFA when you do.
 - Fields with `bind match="none"` in the XFA template (for example, IMM 5532's first-meeting date picker) have no dataset node and cannot be filled this way. Those must be completed manually in Adobe Reader.
 - Signatures, legal declarations and eligibility attestations are intentionally left blank; they are the applicant's/sponsor's to complete.
-- The intake stores one free-form current address string, so the sponsor's mailing-address street field receives the whole string. Review/complete the city, province, postal code and country fields in Adobe Reader until the intake has structured address fields.
+- Sponsor address is collected as structured fields (P.O. box, apt/unit, street number, street name, city/town, province/state, postal code, country) and maps to both the mailing and residential address blocks of IMM 1344. Older files with the legacy free-form `current_address` still fall back to the street field.
 
 ## Answer lookup
 

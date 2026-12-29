@@ -266,3 +266,11 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] Manual check in C: spousal file with saved answers -> Download filled IMM 1344 / IMM 5532 -> open in Adobe Reader, verify values, signatures still work.
 - [ ] Later expansions: IMM 5476 / IMM 5604 / IMM 5409 mappings, Express Entry PDFs, browser-extension/web-form filling.
 
+
+## 14. Structured sponsor address + IMM 1344 address formatting (B → C)
+
+- [ ] Add registry questions for structured sponsor address: `sponsor_address_po_box`, `sponsor_address_apt_unit`, `sponsor_address_street_number`, `sponsor_address_street_name`, `sponsor_address_city`, `sponsor_address_province_state`, `sponsor_address_postal_code`, `sponsor_address_country` (keep legacy `current_address` for PA contact and old stored files).
+- [ ] Replace Spousal `sponsor_personal_info` questionKeys `current_address` with the 8 structured sponsor address keys (legacy/Inland/Outland share this section).
+- [ ] Update C `mappings/imm1344.ts` (when ported) to map structured sponsor fields into both mailing (`q1/AddressRow1..2`) and residential (`q2/ResidentialAddressRow1..2`) blocks, set `SameAsMailingIndicator=Y`, map `Canada` → country code `511` and Canadian province abbreviations/names → LOV codes (ON `06`, etc.), and retain legacy `current_address` → street fallback.
+- [ ] C registry/blueprint + mapping must be ported together; existing prod files retain old stored `current_address` and use the legacy fallback.
+
