@@ -54,8 +54,10 @@ started, so they have no test entries yet.
 | 24 | Personal history: removed Address, added Country; address history: replaced single Address with Street Number, Street Name, City, State/Province, Country, Postal Code | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; personal/address repeater subfields verified | Done | Shared repeaters affect both EE and Spousal. |
 | 25 | All month-year-only fields unified to `YYYY-MM`: address From/To labels changed from MM/YYYY to YYYY-MM; address validation accepts YYYY-MM or YYYY-MM-DD (optional day); travel/education/employment already YYYY-MM | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; regex tested | Done | Personal history keeps optional day label `(YYYY-MM, day optional)`. |
 
-| 26 | Flexible date parsing for all month-year fields (`hist_*`, `addr_*`, `travel_*`, `edu_*`): accepts optional day, separators `- / . \` and spaces, month-first and compact forms; month-year fields validate via `parseFlexibleDate` instead of regex | `dateFormat.ts`, `questionsRegistry.ts`, `ClientIntake.tsx` | Done — tsc clean; parser tests cover backslash/space/dot/slash/day-first/month-first/compact/invalid dates | TODO | Admin uses normalizer; see row 27. |
-| 27 | Admin display normalizes dates for copy/paste: full dates -> `YYYY-MM-DD` (IRCC / HTML date value), month-year -> `YYYY-MM` (or `YYYY-MM-DD` when day supplied); copy button copies normalized value | `dateFormat.ts`, `FileDetail.tsx` | Done — tsc clean; formatDateForAdmin output verified | TODO | Chromium native date input blocks paste; IRCC expects YYYY-MM-DD. |
+| 26 | Flexible date parsing for all month-year fields (`hist_*`, `addr_*`, `travel_*`, `edu_*`): accepts optional day, separators `- / . \` and spaces, month-first and compact forms; month-year fields validate via `parseFlexibleDate` instead of regex | `dateFormat.ts`, `questionsRegistry.ts`, `ClientIntake.tsx` | Done — tsc clean; parser tests cover backslash/space/dot/slash/day-first/month-first/compact/invalid dates | Done | Admin uses normalizer; see row 27. |
+| 27 | Admin display normalizes dates for copy/paste: full dates -> `YYYY-MM-DD` (IRCC / HTML date value), month-year -> `YYYY-MM` (or `YYYY-MM-DD` when day supplied); copy button copies normalized value | `dateFormat.ts`, `FileDetail.tsx` | Done — tsc clean; formatDateForAdmin output verified | Done | Chromium native date input blocks paste; IRCC expects YYYY-MM-DD. |
+
+| 28 | Verified native Chromium `<input type="date">` clipboard paste behavior (8-digit, ISO, locale, backslash-date strings) — paste is blocked; IRCC forms expect YYYY-MM-DD, so admin copies ISO (`YYYY-MM-DD` full date / `YYYY-MM` month-year) | (verification only; no code) | Done — tested in Chromium 158 via CDP clipboard/keystroke; web search confirms Chrome date input blocks paste | N/A | Do not use 8-digit format; use YYYY-MM-DD. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -115,3 +117,14 @@ Verified automatically:
 - Saved SP2 values for education/history/address/extra-friend/sponsored-person/sponsor personal; get-public-form returns them (`extra_friend_met_other=true`, structured address fields, `hist_country=Canada`, etc.).
 - Admin FileDetail for SP2 loads 14 sections including Meeting Family & Friends.
 - EE2 detail confirms shared repeater updates: personal history has hist_city + hist_country (no hist_address); address history has the 8 structured fields, labels From/To (YYYY-MM).
+
+## Deployed dev test run — 2026-12-29 14:20 local
+
+Environment: https://resumeg.netlify.app (frontend bundle `index-Bj_S1A1b.js`).
+Test record: `TEST Hermes SP3 141454` — file id `a7987466-04a0-4a56-9d64-7892e8a4006e`, token `17fc6a57-6957-44a0-b3db-2407d48f8359`.
+
+Verified automatically:
+- Client flexible date validation: `2024\06`, `2024\06\15`, `2024/06/15`, `15/06/2024`, `2024.06`, `20240615`, `2024 06`, `06/2024` all accepted; `2024-02-30` and `2024-13` rejected.
+- Saved alternative formats raw via get-public-form (`addr_from: 15\06\2024`, `addr_to: 2024\07`, `hist_from: 06/2024`, `edu_from: 06/2015`, `edu_to: 2019\05`).
+- Admin FileDetail displays normalized values: address `2024-06-15` / `2024-07`; history `2024-06` / `2024-06-15`; education `2015-06` / `2019-05`.
+- New SP3 sections and Meeting Family & Friends repeater still render/save correctly.
