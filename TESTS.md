@@ -42,17 +42,17 @@ started, so they have no test entries yet.
   (`browser.executable_path=/home/mugth/.local/bin/hermes-chromium`).
 
 
-| 16 | Spousal: added sponsor Given Name, Family Name, DOB, Place of Birth and current marriage date to Sponsor Personal Info | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; all spousal keys resolve | TODO | |
-| 17 | Spousal: split Previous Marriages into PA and Sponsor sections, added `pa_previously_married` / `sponsor_previously_married` booleans | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; 14 sections verified | TODO | |
-| 18 | Spousal: PA Personal Info adds Date of Birth + Current occupation | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; populated section verified | TODO | |
-| 19 | Spousal: added PA Education section/repeater (Matriculation 10th, Sr Secondary +2, Bachelor, Master; From/To YYYY-MM, School, Field) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; repeater subfields verified | TODO | |
-| 20 | Spousal: visa refusal details split into country/type/date/reason; added 3 doc-exact PA background questions (conviction in Canada, refused refugee/PR/visitor visa, refused admission/ordered leave) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | TODO | `visa_rejection_details` / `bg_refused_visa_denied_entry` remain in registry but removed from spousal section. |
-| 21 | Spousal: Sponsor education/dependents section adds dependents/Sponsored-others booleans, structured sponsored-others repeater (name, DOB, Sponsor/Co-sponsor), and highest education type text | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | TODO | |
-| 22 | Spousal: relationship section adds first-saw date/details, introducer details, first-contact date; first_contact_details becomes textarea with updated label | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | TODO | |
-| 23 | Spousal: added Meeting Family & Friends section (titled "Meeting Family & Friends (only those who have met the other)") with 12 name/date fields + Additional Friends & Relatives repeater (whose friend/relative textbox, Name, Date first met, "Have they met the other person?" boolean) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; 12 fields + repeater verified | TODO | |
+| 16 | Spousal: added sponsor Given Name, Family Name, DOB, Place of Birth and current marriage date to Sponsor Personal Info | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; all spousal keys resolve | Done | |
+| 17 | Spousal: split Previous Marriages into PA and Sponsor sections, added `pa_previously_married` / `sponsor_previously_married` booleans | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; 14 sections verified | Done | |
+| 18 | Spousal: PA Personal Info adds Date of Birth + Current occupation | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; populated section verified | Done | |
+| 19 | Spousal: added PA Education section/repeater (Matriculation 10th, Sr Secondary +2, Bachelor, Master; From/To YYYY-MM, School, Field) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; repeater subfields verified | Done | |
+| 20 | Spousal: visa refusal details split into country/type/date/reason; added 3 doc-exact PA background questions (conviction in Canada, refused refugee/PR/visitor visa, refused admission/ordered leave) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | Done | `visa_rejection_details` / `bg_refused_visa_denied_entry` remain in registry but removed from spousal section. |
+| 21 | Spousal: Sponsor education/dependents section adds dependents/Sponsored-others booleans, structured sponsored-others repeater (name, DOB, Sponsor/Co-sponsor), and highest education type text | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | Done | |
+| 22 | Spousal: relationship section adds first-saw date/details, introducer details, first-contact date; first_contact_details becomes textarea with updated label | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; section verified | Done | |
+| 23 | Spousal: added Meeting Family & Friends section (titled "Meeting Family & Friends (only those who have met the other)") with 12 name/date fields + Additional Friends & Relatives repeater (whose friend/relative textbox, Name, Date first met, "Have they met the other person?" boolean) | `questionsRegistry.ts`, `blueprints.ts` | Done — esbuild compile; 12 fields + repeater verified | Done | |
 
-| 24 | Personal history: removed Address, added Country; address history: replaced single Address with Street Number, Street Name, City, State/Province, Country, Postal Code | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; personal/address repeater subfields verified | TODO | Shared repeaters affect both EE and Spousal. |
-| 25 | All month-year-only fields unified to `YYYY-MM`: address From/To labels changed from MM/YYYY to YYYY-MM; address validation accepts YYYY-MM or YYYY-MM-DD (optional day); travel/education/employment already YYYY-MM | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; regex tested | TODO | Personal history keeps optional day label `(YYYY-MM, day optional)`. |
+| 24 | Personal history: removed Address, added Country; address history: replaced single Address with Street Number, Street Name, City, State/Province, Country, Postal Code | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; personal/address repeater subfields verified | Done | Shared repeaters affect both EE and Spousal. |
+| 25 | All month-year-only fields unified to `YYYY-MM`: address From/To labels changed from MM/YYYY to YYYY-MM; address validation accepts YYYY-MM or YYYY-MM-DD (optional day); travel/education/employment already YYYY-MM | `netlify/functions/questionsRegistry.ts` | Done — esbuild compile; regex tested | Done | Personal history keeps optional day label `(YYYY-MM, day optional)`. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -92,3 +92,23 @@ Limits: individual validation rules for every numeric/date field were exercised 
 12. Meeting Family & Friends: confirm the 12 fixed name/date fields; add an "Additional Friends & Relatives" row and confirm Whose friend/relative textbox, Name, Date first met, and "Have they met the other person?" Yes/No select.
 13. PA Background: confirm visa refusal details are 4 fields (country, type, date, reason) and 3 new Yes/No background questions render.
 14. Sponsor dependents: confirm "Is another person dependent on you?" and "Have you sponsored anyone else?" Yes/No selects; add a sponsored-other row and confirm Name, DOB, Sponsor/Co-sponsor dropdown.
+
+
+## Deployed dev test run — 2026-12-29 14:05 local
+
+Environment: https://resumeg.netlify.app (frontend bundle unchanged `index-D7oKAwaM.js`; functions updated).
+New test records created in dev DB:
+
+- `TEST Hermes SP2 140135` — file id `a5aca32b-68ba-4516-a39f-8d533da2d2d7`, intake token `068b2d33-b28d-4e71-8317-6bb469f7ff7d`
+- `TEST Hermes EE2 140135` — file id `d20e2808-0b3a-4f37-96ad-57766dcc1963`, intake token `d0515090-846c-4049-a738-0b0d8192f5a0`
+
+Verified automatically:
+
+- SP2 detail: 14 sections; all new fields/repeaters resolve; Meeting section title includes "(only those who have met the other)".
+- SP2 intake UI: PA Education repeater renders Level select (Matriculation 10th / Senior Secondary +2 / Bachelor / Master), From/To YYYY-MM, School, Field; Additional Friends & Relatives repeater renders Whose friend/relative textbox, Name, Date first met, "Have they met the other person?" Yes/No select.
+- Personal history UI: City + Country present, no Address; labels and options verified. Address history UI: From/To (YYYY-MM), Street Number, Street Name, City, State/Province, Country, Postal Code.
+- Address validation UI: `06/2024` shows error, `2024-06` and `2024-06-15` accepted.
+- Sponsor personal fields render; Highest level of education is text; sponsored-others repeater renders Name, DOB, Sponsor/Co-sponsor select.
+- Saved SP2 values for education/history/address/extra-friend/sponsored-person/sponsor personal; get-public-form returns them (`extra_friend_met_other=true`, structured address fields, `hist_country=Canada`, etc.).
+- Admin FileDetail for SP2 loads 14 sections including Meeting Family & Friends.
+- EE2 detail confirms shared repeater updates: personal history has hist_city + hist_country (no hist_address); address history has the 8 structured fields, labels From/To (YYYY-MM).
