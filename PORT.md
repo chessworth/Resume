@@ -216,3 +216,4 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] Add `.pending-docs-section`, `.pending-docs-label`, `.pending-docs-text` styles to public/immigration.css.
 - [ ] B fixed `handleRemoveDocument` state bug in DocumentChecklist (`setDocs(updatedDocuments)` instead of spreading array into object); C already had this fix.
 - [ ] C `blueprints.js`: add descriptions to every document lacking one (B now has descriptions for all documents across PGWP, Study Permit, Visitor Visa, Super Visa, Spousal, Inland, Outland, Express Entry).
+- [ ] C `create-file.js`: include `description: doc.description || ""` in `docsToInsert` (B previously dropped document descriptions when creating files, so stored docs had none).
