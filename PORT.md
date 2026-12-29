@@ -52,15 +52,20 @@ Files in C: `src/utils/immigration/questionsRegistry.js`, `src/utils/immigration
 - [ ] Add 4 boolean background questions with the exact B labels:
       `bg_medical_condition`, `bg_criminal_offence`, `bg_military_service`,
       `bg_political_organization`.
-- [ ] Add `hist_city` (`text`, label `City`) and `hist_status`
-      (`select`, label `Status (Student / Worker / Citizen)`,
+- [ ] Add `hist_city` (`text`, label `City`), `hist_country` (`text`, label `Country`)
+      and `hist_status` (`select`, label `Status (Student / Worker / Citizen)`,
       options `Student`, `Worker`, `Citizen`).
-- [ ] Add `hist_city` and `hist_status` to
+- [ ] Add `hist_city`, `hist_country` and `hist_status` to
       `personal_history_10_years_repeater.subQuestionKeys` (order:
-      `hist_from`, `hist_to`, `hist_occupation`, `hist_city`, `hist_status`,
-      `hist_institution`, `hist_address`).
-- [ ] Change `addr_from` / `addr_to` labels to `From (MM/YYYY)` / `To (MM/YYYY)`
-      (validation accepts MM/YYYY or DD/MM/YYYY).
+      `hist_from`, `hist_to`, `hist_occupation`, `hist_city`, `hist_country`,
+      `hist_status`, `hist_institution`; `hist_address` removed from the repeater).
+- [ ] Change `address_history_repeater.subQuestionKeys` to
+      `["addr_from", "addr_to", "addr_street_number", "addr_street_name", "addr_city", "addr_state", "addr_country", "addr_postal_code"]`.
+      New keys: `addr_street_number` (Street Number), `addr_street_name` (Street Name),
+      `addr_city` (City), `addr_state` (State / Province), `addr_country` (Country),
+      `addr_postal_code` (Postal Code).
+- [ ] Change `addr_from` / `addr_to` labels to `From (YYYY-MM)` / `To (YYYY-MM)`
+      (validation accepts YYYY-MM or YYYY-MM-DD).
 
 ### Express Entry blueprint (C `blueprints.js`)
 
@@ -114,7 +119,7 @@ These changes are for Express Entry + Spousal Sponsorship fields (B is canonical
       - `fam_email`: email pattern
       - `hist_from`, `hist_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$` (YYYY-MM or YYYY-MM-DD; labels `From/To (YYYY-MM, day optional)`)
       - `travel_from`, `travel_to`: `^(19|20)\d{2}-(0[1-9]|1[0-2])$` (YYYY-MM)
-      - `addr_from`, `addr_to`: MM/YYYY or DD/MM/YYYY pattern
+      - `addr_from`, `addr_to`: YYYY-MM or YYYY-MM-DD pattern
       - `height`: 50–250; `proof_of_funds_amount`: >= 0; `lang_*` scores: 0–12;
         `sponsor_edu_elementary/highschool/college`: 0–25; `emp_income`: >= 0;
         `ceremony_guests`: 0–1000
@@ -142,3 +147,37 @@ These changes are for Express Entry + Spousal Sponsorship fields (B is canonical
       numeric bounds show inline errors; select fields show placeholder; repeater rows
       render select/email/number/boolean subfields correctly; admin review shows
       Yes/No for booleans.
+
+
+## 5. Spousal Sponsorship doc parity (B → C)
+
+Based on Sponsor's particulars + PA's particulars Word docs. Files in B:
+`netlify/functions/questionsRegistry.ts`, `netlify/functions/blueprints.ts`.
+
+### Registry additions (C `questionsRegistry.js`)
+
+- [ ] Sponsor personal: `sponsor_first_name`, `sponsor_last_name`, `sponsor_dob` (date, max today), `sponsor_place_of_birth`, `sponsor_previously_married` (boolean).
+- [ ] PA extras: `current_occupation`, `pa_previously_married` (boolean).
+- [ ] PA education repeater: `edu_level` (select: Matriculation 10th / Senior Secondary / High School +2 / Bachelor / Master), `edu_from`/`edu_to` (YYYY-MM), `edu_school_name`, `edu_field_of_education`, `pa_education_repeater`.
+- [ ] Structured visa refusal: `visa_rejection_country`, `visa_rejection_type`, `visa_rejection_date` (date, max today), `visa_rejection_reason` (textarea).
+- [ ] Spousal background (exact PA-doc wording): `spousal_bg_convicted_canada`, `spousal_bg_refused_refugee_pr_visa`, `spousal_bg_refused_admission` (booleans).
+- [ ] Sponsor dependents/sponsorship: `has_dependents`, `has_sponsored_others` (booleans), `sponsored_person_role` (select Sponsor/Co-sponsor), `sponsored_others_repeater` (dep_name, dep_dob, sponsored_person_role).
+- [ ] Relationship extras: `first_saw_date`, `first_saw_details`, `introduced_by`, `first_contact_date`; `first_contact_details` label updated + type -> textarea.
+- [ ] Meeting family & friends (12 fields): `sponsor_father_name`, `sponsor_father_meet_date`, `sponsor_mother_name`, `sponsor_mother_meet_date`, `pa_father_name`, `pa_father_meet_date`, `pa_mother_name`, `pa_mother_meet_date`, `sibling_name`, `sibling_meet_date`, `relative_friend_name`, `relative_friend_meet_date` (dates max today).
+- [ ] `sponsor_edu_highest` type changed from number -> text.
+
+### Spousal blueprint sections (C `blueprints.js`)
+
+- [ ] `pa_personal_info`: add `date_of_birth`, `current_occupation`.
+- [ ] Replace old `previous_marriages` with two sections: `pa_previous_marriages` (pa_previously_married + repeater) and `sponsor_previous_marriages` (sponsor_previously_married + repeater).
+- [ ] Add `pa_education` section with `pa_education_repeater`.
+- [ ] `pa_background`: replace single `visa_rejection_details` with 4 structured fields; replace generic refused-visa boolean with the 3 exact spousal background booleans (keep `has_visa_rejections`, `bg_overstay_unauth_work`).
+- [ ] `sponsor_personal_info`: add sponsor first/last name, DOB, place of birth, `marriage_date`.
+- [ ] `sponsor_education_dependents`: add `has_dependents` + existing repeater, `has_sponsored_others` + `sponsored_others_repeater`.
+- [ ] `relationship_details`: add first_saw_date/details, introduced_by, first_contact_date; updated first_contact_details.
+- [ ] Add `meeting_family_friends` section titled "Meeting Family & Friends (only those who have met the other)" with the 12 fields plus `extra_friends_relatives_repeater`.
+- [ ] Add extra friends/relatives keys: `extra_friend_relation` (Whose friend/relative or relation), `extra_friend_name`, `extra_friend_met_date` (date max today), `extra_friend_met_other` (boolean: Have they met the other person?), `extra_friends_relatives_repeater`.
+- [ ] Shared repeaters: `personal_history_10_years_repeater` now has City + Country and no Address; `address_history_repeater` now has structured address fields (see section 3). Applies to both Spousal and Express Entry.
+- [ ] Caveat: existing prod Spousal files keep old sections; migrate or leave existing files.
+- [ ] Formatting note: all month-year-only fields now use `YYYY-MM` (address and personal history also accept optional day as `YYYY-MM-DD`); travel docs say `YY-MM` but B normalizes to `YYYY-MM`.
+- [ ] Dev UI test after deploy: create a new Spousal file, confirm all new sections/fields render and validate correctly.

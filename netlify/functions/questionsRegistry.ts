@@ -337,8 +337,8 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   first_contact_details: {
     id: "first_contact_details",
     label:
-      "Did you have contact before meeting in person? If so, who contacted first, and how (social media, phone, email, etc.)?",
-    type: "text",
+      "Did you have contact before meeting in person? If so, who initiated the first contact and how (phone, letter, e-mail, social media, etc.)?",
+    type: "textarea",
   },
   current_contact_methods: {
     id: "current_contact_methods",
@@ -373,7 +373,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   sponsor_edu_highest: {
     id: "sponsor_edu_highest",
     label: "Highest level of education",
-    type: "number",
+    type: "text",
   },
   sponsor_edu_elementary: {
     id: "sponsor_edu_elementary",
@@ -461,6 +461,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     type: "text",
   },
   hist_city: { id: "hist_city", label: "City", type: "text" },
+  hist_country: { id: "hist_country", label: "Country", type: "text" },
   hist_status: {
     id: "hist_status",
     label: "Status (Student / Worker / Citizen)",
@@ -475,13 +476,19 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
   hist_address: { id: "hist_address", label: "Address", type: "text" },
 
   // Address History
-  addr_from: { id: "addr_from", label: "From (MM/YYYY)", type: "text", validation: { pattern: "^(0[1-9]|1[0-2])\\/(19|20)\\d{2}$|^(0[1-9]|[12]\\d|3[01])\\/(0[1-9]|1[0-2])\\/(19|20)\\d{2}$", message: "Enter date as MM/YYYY (DD/MM/YYYY also accepted)." } },
-  addr_to: { id: "addr_to", label: "To (MM/YYYY)", type: "text", validation: { pattern: "^(0[1-9]|1[0-2])\\/(19|20)\\d{2}$|^(0[1-9]|[12]\\d|3[01])\\/(0[1-9]|1[0-2])\\/(19|20)\\d{2}$", message: "Enter date as MM/YYYY (DD/MM/YYYY also accepted)." } },
+  addr_from: { id: "addr_from", label: "From (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
+  addr_to: { id: "addr_to", label: "To (YYYY-MM)", type: "text", validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\\d|3[01]))?$", message: "Enter date as YYYY-MM or YYYY-MM-DD (e.g., 2024-06 or 2024-06-15)." } },
   addr_location: {
     id: "addr_location",
     label: "Where lived / Address",
     type: "text",
   },
+  addr_street_number: { id: "addr_street_number", label: "Street Number", type: "text" },
+  addr_street_name: { id: "addr_street_name", label: "Street Name", type: "text" },
+  addr_city: { id: "addr_city", label: "City", type: "text" },
+  addr_state: { id: "addr_state", label: "State / Province", type: "text" },
+  addr_country: { id: "addr_country", label: "Country", type: "text" },
+  addr_postal_code: { id: "addr_postal_code", label: "Postal Code", type: "text" },
 
   // Sponsor Employment
   emp_name: { id: "emp_name", label: "Employer name", type: "text" },
@@ -589,9 +596,9 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
       "hist_to",
       "hist_occupation",
       "hist_city",
+      "hist_country",
       "hist_status",
       "hist_institution",
-      "hist_address",
     ],
   },
   address_history_repeater: {
@@ -599,7 +606,7 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
     label: "Address History",
     type: "repeater",
     addButtonLabel: "+ Add Address",
-    subQuestionKeys: ["addr_from", "addr_to", "addr_location"],
+    subQuestionKeys: ["addr_from", "addr_to", "addr_street_number", "addr_street_name", "addr_city", "addr_state", "addr_country", "addr_postal_code"],
   },
   sponsor_employment_repeater: {
     id: "sponsor_employment_repeater",
@@ -784,5 +791,203 @@ export const QUESTIONS_REGISTRY: Record<string, QuestionDefinition> = {
       "end_date",
       "ee_employer_address",
     ],
+  },
+
+  // --- SPOUSAL SPONSORSHIP DOC ADDITIONS ---
+  // Sponsor personal information
+  sponsor_first_name: { id: "sponsor_first_name", label: "Given Name (must be same as passport)", type: "text" },
+  sponsor_last_name: { id: "sponsor_last_name", label: "Family Name (must be same as passport)", type: "text" },
+  sponsor_dob: {
+    id: "sponsor_dob",
+    label: "Date of Birth",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  sponsor_place_of_birth: { id: "sponsor_place_of_birth", label: "Place of Birth", type: "text" },
+  sponsor_previously_married: {
+    id: "sponsor_previously_married",
+    label: "Have you been previously married?",
+    type: "boolean",
+  },
+  // Principal applicant extras
+  current_occupation: { id: "current_occupation", label: "Current occupation", type: "text" },
+  pa_previously_married: {
+    id: "pa_previously_married",
+    label: "Have you married previously?",
+    type: "boolean",
+  },
+  // Principal applicant education
+  edu_level: {
+    id: "edu_level",
+    label: "Level of Education",
+    type: "select",
+    options: ["Matriculation 10th", "Senior Secondary / High School +2", "Bachelor", "Master"],
+  },
+  edu_from: {
+    id: "edu_from",
+    label: "From (YYYY-MM)",
+    type: "text",
+    validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." },
+  },
+  edu_to: {
+    id: "edu_to",
+    label: "To (YYYY-MM)",
+    type: "text",
+    validation: { pattern: "^(19|20)\\d{2}-(0[1-9]|1[0-2])$", message: "Enter date as YYYY-MM (e.g., 2024-06)." },
+  },
+  edu_school_name: { id: "edu_school_name", label: "Name of School", type: "text" },
+  edu_field_of_education: { id: "edu_field_of_education", label: "Field of Education", type: "text" },
+  pa_education_repeater: {
+    id: "pa_education_repeater",
+    label: "Education History",
+    type: "repeater",
+    addButtonLabel: "+ Add Education",
+    subQuestionKeys: ["edu_level", "edu_from", "edu_to", "edu_school_name", "edu_field_of_education"],
+  },
+  // Visa refusal details (structured)
+  visa_rejection_country: { id: "visa_rejection_country", label: "Which country was the visa refused for?", type: "text" },
+  visa_rejection_type: { id: "visa_rejection_type", label: "Type of visa", type: "text" },
+  visa_rejection_date: {
+    id: "visa_rejection_date",
+    label: "Date visa was rejected",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  visa_rejection_reason: { id: "visa_rejection_reason", label: "Reason the visa was rejected", type: "textarea" },
+  // Spousal background declarations (from PA particulars)
+  spousal_bg_convicted_canada: {
+    id: "spousal_bg_convicted_canada",
+    label:
+      "Have you or any of your family members listed in this application ever been convicted of a crime or offence in Canada for which a pardon has not been granted under the Criminal Records Act of Canada?",
+    type: "boolean",
+  },
+  spousal_bg_refused_refugee_pr_visa: {
+    id: "spousal_bg_refused_refugee_pr_visa",
+    label:
+      "Have you or any of your family members listed in this application ever been refused refugee status, an immigrant or permanent resident visa (including a Certificat de Sélection du Québec [CSQ] or application to the Provincial Nominee Program) or a visitor or temporary resident visa, for Canada or any other country or territory?",
+    type: "boolean",
+  },
+  spousal_bg_refused_admission: {
+    id: "spousal_bg_refused_admission",
+    label:
+      "Have you or any of your family members listed in this application ever been refused admission to, or ordered to leave, Canada or any other country or territory?",
+    type: "boolean",
+  },
+  // Sponsor dependents / sponsorship history
+  has_dependents: {
+    id: "has_dependents",
+    label: "Is another person dependent on you? (e.g., ex-spouse, children, or sponsored parent under PGP)",
+    type: "boolean",
+  },
+  has_sponsored_others: {
+    id: "has_sponsored_others",
+    label: "Have you sponsored anyone else in the past or present? (PR files only, not Super Visa files)",
+    type: "boolean",
+  },
+  sponsored_person_role: {
+    id: "sponsored_person_role",
+    label: "Were you the sponsor or co-sponsor?",
+    type: "select",
+    options: ["Sponsor", "Co-sponsor"],
+  },
+  sponsored_others_repeater: {
+    id: "sponsored_others_repeater",
+    label: "Previously Sponsored Persons",
+    type: "repeater",
+    addButtonLabel: "+ Add Sponsored Person",
+    subQuestionKeys: ["dep_name", "dep_dob", "sponsored_person_role"],
+  },
+  // Relationship extras
+  first_saw_date: {
+    id: "first_saw_date",
+    label: "Date when you first saw each other",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  first_saw_details: {
+    id: "first_saw_details",
+    label: "If you knew each other in the past, please give details",
+    type: "textarea",
+  },
+  introduced_by: {
+    id: "introduced_by",
+    label:
+      "Did anyone introduce you? If yes, who introduced you (name, relation to you, and details of what happened and how it was set up)",
+    type: "textarea",
+  },
+  first_contact_date: {
+    id: "first_contact_date",
+    label: "Date of first contact (if any)",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  // Meeting family & friends
+  sponsor_father_name: { id: "sponsor_father_name", label: "Sponsor Father's name", type: "text" },
+  sponsor_father_meet_date: {
+    id: "sponsor_father_meet_date",
+    label: "Date when your spouse (PA) first met your father",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  sponsor_mother_name: { id: "sponsor_mother_name", label: "Sponsor Mother's name", type: "text" },
+  sponsor_mother_meet_date: {
+    id: "sponsor_mother_meet_date",
+    label: "Date when your spouse (PA) first met your mother",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  pa_father_name: { id: "pa_father_name", label: "Your Father-in-law's name", type: "text" },
+  pa_father_meet_date: {
+    id: "pa_father_meet_date",
+    label: "Date when you first met your father-in-law",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  pa_mother_name: { id: "pa_mother_name", label: "Your Mother-in-law's name", type: "text" },
+  pa_mother_meet_date: {
+    id: "pa_mother_meet_date",
+    label: "Date when you first met your mother-in-law",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  sibling_name: { id: "sibling_name", label: "Brother/Sister name", type: "text" },
+  sibling_meet_date: {
+    id: "sibling_meet_date",
+    label: "Date when your spouse first met your sibling",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  relative_friend_name: { id: "relative_friend_name", label: "Relative or Friend name", type: "text" },
+  relative_friend_meet_date: {
+    id: "relative_friend_meet_date",
+    label: "Date when your spouse first met him/her",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+
+  // Additional friends & relatives repeater (Meeting Family & Friends)
+  extra_friend_relation: {
+    id: "extra_friend_relation",
+    label: "Whose friend/relative or what relation (e.g., Sponsor's friend, PA's cousin)",
+    type: "text",
+  },
+  extra_friend_name: { id: "extra_friend_name", label: "Name", type: "text" },
+  extra_friend_met_date: {
+    id: "extra_friend_met_date",
+    label: "Date you first met",
+    type: "date",
+    validation: { maxDate: "today", message: "Date cannot be in the future." },
+  },
+  extra_friend_met_other: {
+    id: "extra_friend_met_other",
+    label: "Have they met the other person? (Only add people who have met the other person)",
+    type: "boolean",
+  },
+  extra_friends_relatives_repeater: {
+    id: "extra_friends_relatives_repeater",
+    label: "Additional Friends & Relatives",
+    type: "repeater",
+    addButtonLabel: "+ Add Friend / Relative",
+    subQuestionKeys: ["extra_friend_relation", "extra_friend_name", "extra_friend_met_date", "extra_friend_met_other"],
   },
 };
