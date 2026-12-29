@@ -681,6 +681,292 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
   },
 };
 
+const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
+      {
+        label: "Sponsor - Status in Canada (PR Card or Canadian Passport)",
+        category: "required",
+      },
+      {
+        label: "Sponsor - Source of Income (Notice of Assessment and current Job letter)",
+        category: "required",
+      },
+      {
+        label: "Applicant - Copy of all used pages of passport",
+        category: "required",
+      },
+      {
+        label: "Applicant - Proof of Status in Canada",
+        category: "required",
+        description: "If in Canada.",
+      },
+      {
+        label: "Applicant - Birth Certificate (English translated)",
+        category: "required",
+      },
+      {
+        label: "Applicant - National identity document / Utility Bill / Driving License / UK BRP",
+        category: "required",
+      },
+      {
+        label: "Marriage Certificate (Canadian or foreign)",
+        category: "required",
+      },
+      {
+        label: "Applicant - Police Certificate",
+        category: "required",
+        description: "Required for all countries you stayed for 6 months or more after turning 18.",
+      },
+      {
+        label: "Applicant - Photos (50 mm x 70 mm, prefer digital)",
+        category: "required",
+      },
+      {
+        label: "Proof of Contact",
+        category: "optional",
+        description:
+          "Letters, chats, messages, email or social media conversations; screenshots minimum 10 pages, maximum 20 pages. Optional for inland application.",
+      },
+      {
+        label: "Proof of joint ownership or rental agreement",
+        category: "required",
+        description:
+          "Joint ownership/rental agreement, joint utility bills, vehicle insurance showing same address, government-issued IDs, phone bills or bank statements if living together inside Canada. Minimum 3 documents showing same address and 1 document showing joint account.",
+      },
+      {
+        label: "Relationship Photos (20 photos in Word document)",
+        category: "required",
+        description:
+          "Photos since you started dating or met: wedding day, engagement, pre/post wedding rituals, group photos with family/friends and couple photos. Include date and place where each photo was taken.",
+      },
+      {
+        label: "Proof of Financial Support",
+        category: "required",
+        description:
+          "Inland applicants can show joint bank account and email transfer screenshots.",
+      },
+      {
+        label: "Letters of Support",
+        category: "required",
+        description:
+          "From people who attended the wedding with proof of status in Canada and passport stamps/photos, plus IDs. If nobody from Canada attended, general letters from friends/family/relatives who saw the relationship grow.",
+      },
+      {
+        label: "Social Media Proof",
+        category: "required",
+        description:
+          "Pre-wedding video links, Facebook/social media status or photo updates; send links, screenshots or PDFs.",
+      },
+      {
+        label: "Travel / Honeymoon Bookings",
+        category: "optional",
+        description:
+          "Honeymoon resort/hotel bookings and invoices, airline tickets if applicable. Inland: bookings, invoices, and photos if you travel together often or stay at hotels.",
+      },
+      {
+        label: "Insurance Beneficiary Proof",
+        category: "optional",
+        description:
+          "Health, life, or other insurance showing spouse as beneficiary (important if you have fewer proofs overall).",
+      },
+      {
+        label: "Extra Proofs - Receipts & Invoices",
+        category: "optional",
+        description: "Receipts and invoices for jewelry, outfits, make-up, bookings, etc.",
+      },
+      {
+        label: "Extra Proofs - Wedding Cards",
+        category: "optional",
+        description: "Photo of wedding cards.",
+      },
+            {
+        label: "Divorce Certificate(s) - Previous Marriage",
+        category: "optional",
+        description: "If applicable.",
+      },
+      {
+        label: "Death Certificate - Previous Spouse",
+        category: "optional",
+        description: "If applicable.",
+      },
+      {
+        label: "IMM 5604 - Another Parent",
+        category: "optional",
+        description: "If a child is being sponsored.",
+      },
+      {
+        label: "ID of Non-Accompanying Parent (with signature)",
+        category: "optional",
+      },
+      {
+        label: "Custody or Court Documents",
+        category: "optional",
+        description: "If parents are separated/divorced.",
+      },
+      {
+        label: "Death Certificate - Other Parent",
+        category: "optional",
+        description: "If deceased.",
+      },
+      {
+        label: "Proof of Dependency and Cover Letter - Child Aged 22+",
+        category: "optional",
+        description: "Financial/medical.",
+      },
+      {
+        label: "Adoption Papers/Certificate",
+        category: "optional",
+        description: "For adopted child.",
+      },
+    ];
+
+    const SPOUSAL_OUTLAND_DOCUMENTS: BlueprintItem[] = [
+      {
+        label: "Sponsor - Status in Canada (PR Card or Canadian Passport)",
+        category: "required",
+      },
+      {
+        label: "Sponsor - Source of Income (Notice of Assessment and current Job letter)",
+        category: "required",
+      },
+      {
+        label: "Applicant - Copy of all used pages of passport",
+        category: "required",
+      },
+      {
+        label: "Applicant - Birth Certificate (English translated)",
+        category: "required",
+      },
+      {
+        label: "Applicant - National identity document / Utility Bill / Driving License / UK BRP",
+        category: "required",
+      },
+      {
+        label: "Marriage Certificate (Canadian or foreign)",
+        category: "required",
+      },
+      {
+        label: "Applicant - Police Certificate",
+        category: "required",
+        description: "Required for all countries you stayed for 6 months or more after turning 18.",
+      },
+      {
+        label: "Applicant - Photos (50 mm x 70 mm, prefer digital)",
+        category: "required",
+      },
+      {
+        label: "Proof of Contact",
+        category: "required",
+        description:
+          "Letters, chats, messages, email or social media conversations; screenshots minimum 10 pages, maximum 20 pages. Mandatory for outland application.",
+      },
+      {
+        label: "Proof of Sponsor Visits",
+        category: "required",
+        description:
+          "Airline tickets or boarding passes and passport pages showing entry/exit stamps for visits to meet each other, especially the wedding trip (if applicant resides outside Canada).",
+      },
+      {
+        label: "Relationship Photos (20 photos in Word document)",
+        category: "required",
+        description:
+          "Photos since you started dating or met: wedding day, engagement, pre/post wedding rituals, group photos with family/friends and couple photos. Include date and place where each photo was taken.",
+      },
+      {
+        label: "Proof of Financial Support",
+        category: "required",
+        description:
+          "Money transfers (wire transfers such as Western Union) showing sender and receiver name, and joint bank account in home country.",
+      },
+      {
+        label: "Letters of Support",
+        category: "required",
+        description:
+          "From people who attended the wedding with proof of status in Canada and passport stamps/photos, plus IDs. If nobody from Canada attended, general letters from friends/family/relatives who saw the relationship grow.",
+      },
+      {
+        label: "Social Media Proof",
+        category: "required",
+        description:
+          "Pre-wedding video links, Facebook/social media status or photo updates; send links, screenshots or PDFs.",
+      },
+      {
+        label: "Travel / Honeymoon Bookings",
+        category: "optional",
+        description:
+          "Honeymoon resort/hotel bookings and invoices, airline tickets if applicable.",
+      },
+      {
+        label: "Insurance Beneficiary Proof",
+        category: "optional",
+        description:
+          "Health, life, or other insurance showing spouse as beneficiary (important if you have fewer proofs overall).",
+      },
+      {
+        label: "Extra Proofs - Receipts & Invoices",
+        category: "optional",
+        description: "Receipts and invoices for jewelry, outfits, make-up, bookings, etc.",
+      },
+      {
+        label: "Extra Proofs - Wedding Cards",
+        category: "optional",
+        description: "Photo of wedding cards.",
+      },
+            {
+        label: "Divorce Certificate(s) - Previous Marriage",
+        category: "optional",
+        description: "If applicable.",
+      },
+      {
+        label: "Death Certificate - Previous Spouse",
+        category: "optional",
+        description: "If applicable.",
+      },
+      {
+        label: "IMM 5604 - Another Parent",
+        category: "optional",
+        description: "If a child is being sponsored.",
+      },
+      {
+        label: "ID of Non-Accompanying Parent (with signature)",
+        category: "optional",
+      },
+      {
+        label: "Custody or Court Documents",
+        category: "optional",
+        description: "If parents are separated/divorced.",
+      },
+      {
+        label: "Death Certificate - Other Parent",
+        category: "optional",
+        description: "If deceased.",
+      },
+      {
+        label: "Proof of Dependency and Cover Letter - Child Aged 22+",
+        category: "optional",
+        description: "Financial/medical.",
+      },
+      {
+        label: "Adoption Papers/Certificate",
+        category: "optional",
+        description: "For adopted child.",
+      },
+    ];
+
+    const SPOUSAL_QUESTIONNAIRE = BLUEPRINTS["Spousal Sponsorship"].questionnaire;
+    const SPOUSAL_TASKS = BLUEPRINTS["Spousal Sponsorship"].tasks;
+    BLUEPRINTS["Spousal Sponsorship - Inland"] = {
+      documents: SPOUSAL_INLAND_DOCUMENTS,
+      tasks: SPOUSAL_TASKS,
+      questionnaire: SPOUSAL_QUESTIONNAIRE,
+    };
+    BLUEPRINTS["Spousal Sponsorship - Outland"] = {
+      documents: SPOUSAL_OUTLAND_DOCUMENTS,
+      tasks: SPOUSAL_TASKS,
+      questionnaire: SPOUSAL_QUESTIONNAIRE,
+    };
+    // Legacy generic key uses the inland checklist for any old callers.
+    BLUEPRINTS["Spousal Sponsorship"].documents = SPOUSAL_INLAND_DOCUMENTS;
+
 export const populateSection = (
   blueprintSection: FormSectionBlueprint,
 ): FormSection => {

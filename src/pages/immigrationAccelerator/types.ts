@@ -13,6 +13,8 @@ export type FileType =
   | "Visitor Visa"
   | "Super Visa"
   | "Spousal Sponsorship"
+  | "Spousal Sponsorship - Inland"
+  | "Spousal Sponsorship - Outland"
   | "Express Entry"
   | "Other";
 

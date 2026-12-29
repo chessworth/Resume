@@ -187,3 +187,17 @@ Based on Sponsor's particulars + PA's particulars Word docs. Files in B:
 - [ ] Caveat: existing prod Spousal files keep old sections; migrate or leave existing files.
 - [ ] Formatting note: all month-year-only fields now use `YYYY-MM` (address and personal history also accept optional day as `YYYY-MM-DD`); travel docs say `YY-MM` but B normalizes to `YYYY-MM`.
 - [ ] Dev UI test after deploy: create a new Spousal file, confirm all new sections/fields render and validate correctly.
+
+
+## 6. Spousal document checklist + Inland/Outland choice (B → C)
+
+Based on `Procedure Detail & Checklist_2026.pdf`.
+
+- [ ] Add blueprint keys `"Spousal Sponsorship - Inland"` and `"Spousal Sponsorship - Outland"` that share the existing Spousal questionnaire/tasks and use the new document lists:
+      - Inland: 27 docs (includes Applicant Proof of Status in Canada, Proof of joint ownership / rental agreement, Proof of Contact optional).
+      - Outland: 26 docs (includes Proof of Sponsor Visits required, Proof of Contact required; omits Canada-only proof-of-status and joint-ownership docs).
+      - Both include Sponsor status + income, applicant passport/birth certificate/ID, marriage certificate, police certificate, photos, relationship photos (20 in Word doc), financial support, letters of support, social media, travel/honeymoon, insurance, extra proofs, and 8 conditional items (previous marriage/children/dependents).
+- [ ] Legacy `"Spousal Sponsorship"` blueprint documents now default to the Inland list.
+- [ ] Add FileType values `"Spousal Sponsorship - Inland"` / `"Spousal Sponsorship - Outland"` in `types.ts` and replace the single Spousal option in `NewFileModal.tsx` with two options (default Inland).
+- [ ] C port: update `types`/modal equivalent in Next container, and add the same two derived entries in `src/utils/immigration/blueprints.js` (documents only differ; share questionnaire/tasks).
+- [ ] Dev UI test: New File modal shows both Spousal Inland and Spousal Outland; creating each generates the appropriate document checklist.

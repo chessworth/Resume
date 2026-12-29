@@ -59,6 +59,9 @@ started, so they have no test entries yet.
 
 | 28 | Verified native Chromium `<input type="date">` clipboard paste behavior (8-digit, ISO, locale, backslash-date strings) — paste is blocked; IRCC forms expect YYYY-MM-DD, so admin copies ISO (`YYYY-MM-DD` full date / `YYYY-MM` month-year) | (verification only; no code) | Done — tested in Chromium 158 via CDP clipboard/keystroke; web search confirms Chrome date input blocks paste | N/A | Do not use 8-digit format; use YYYY-MM-DD. |
 
+| 29 | Spousal document checklist updated from Procedure Detail & Checklist_2026 PDF for both Inland (27 docs) and Outland (26 docs): all PDF items incl. sponsor status/income, relationship photos, proof of contact/financial support/letters/social media, conditional divorce/death/IMM5604/custody/adoption docs; Inland contact optional + joint-ownership/status docs; Outland contact required + sponsor visits | `blueprints.ts` | Done — tsc/esbuild compile; doc counts and condition variants verified | TODO | Legacy `Spousal Sponsorship` key now uses Inland list. |
+| 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | TODO | Existing legacy files unaffected. |
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).
