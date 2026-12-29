@@ -1250,3 +1250,30 @@ body input{
   color: var(--color-error);
   font-size: 0.9rem;
 }
+
+
+/* Pending documents message */
+.pending-docs-section {
+  margin-top: 20px;
+}
+
+.pending-docs-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.pending-docs-text {
+  width: 100%;
+  min-height: 120px;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: #fafafa;
+  color: var(--text-dark);
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  resize: vertical;
+  white-space: pre-wrap;
+}

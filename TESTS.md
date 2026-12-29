@@ -63,6 +63,9 @@ started, so they have no test entries yet.
 | 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | Done | Existing legacy files unaffected. |
 | 31 | Spousal tasks replaced with: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission (old Sign IMM 1344 / Sign IMM 0008 removed) | `netlify/functions/blueprints.ts` | Done — esbuild compile | Not tested yet (user asked to hold) | Shared by legacy, Inland, and Outland Spousal blueprints. |
 
+| 32 | Admin DocumentChecklist adds auto-generated pending documents textbox: "The following documents are still pending - " + numbered list of unchecked docs, "Optional - " prefix for optional docs, label + short description; updates on checkbox changes; fallback description when absent; fixed remove-document state bug | `DocumentChecklist.tsx`, `immigration.css` | Done — tsc clean | TODO | Copy-paste ready pendency message. |
+| 33 | Added short descriptions to every blueprint document that lacked one (PGWP, Study Permit, Visitor Visa, Super Visa, Spousal legacy/Inland/Outland) so pending list always has explanations | `netlify/functions/blueprints.ts` | Done — esbuild compile; verified 0 documents missing description across all blueprint types | TODO | |
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).

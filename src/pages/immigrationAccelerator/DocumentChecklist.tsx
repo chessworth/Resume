@@ -59,7 +59,7 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
   const updatedDocuments = docs.filter(doc => doc.id !== documentIdToRemove);
 
   // 2. Optimistically update the UI so it feels instant
-  setDocs(prev => ({ ...prev, documents: updatedDocuments }));
+  setDocs(updatedDocuments);
 
   try {
     // 3. Save the new array to your database (adjust the endpoint/Supabase call as needed)
@@ -76,6 +76,18 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
     // Revert state if needed
   }
 };
+
+  const pendingDocs = docs.filter(doc => !doc.is_completed);
+  const pendingDocsText = [
+    'The following documents are still pending - ',
+    ...(pendingDocs.length === 0
+      ? ['None']
+      : pendingDocs.map((doc, index) => {
+          const optionalPrefix = doc.category === 'optional' ? 'Optional - ' : '';
+          const explanation = (doc.description || 'Please provide this document.').trim();
+          return `${index + 1}. ${optionalPrefix}${doc.label}: ${explanation}`;
+        })),
+  ].join('\n');
 
   return (
     <div className="doc-checklist-container">
@@ -118,6 +130,17 @@ const DocumentChecklist: React.FC<Props> = ({ fileId, initialDocs }) => {
         <button onClick={addCustomDoc} disabled={isAdding}>
           {isAdding ? '...' : 'Add'}
         </button>
+      </div>
+
+      <div className="pending-docs-section">
+        <label className="pending-docs-label" htmlFor="pending-documents-text">Pending Documents Message</label>
+        <textarea
+          id="pending-documents-text"
+          className="pending-docs-text"
+          readOnly
+          value={pendingDocsText}
+          rows={Math.min(18, Math.max(4, pendingDocs.length + 2))}
+        />
       </div>
     </div>
   );

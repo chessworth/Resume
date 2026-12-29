@@ -206,3 +206,13 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 ## 7. Spousal task workflow (B → C)
 
 - [ ] Replace Spousal tasks in C `blueprints.js` (old: Sign IMM 1344, Sign IMM 0008) with, in order: Send Initial pendency, All documents verified, Online filled, PDF filled, Final review, Ready for submission. Applies to legacy `Spousal Sponsorship`, `Spousal Sponsorship - Inland`, and `Spousal Sponsorship - Outland` (they share `SPOUSAL_TASKS` in B).
+
+
+## 8. Pending documents textbox (B → C)
+
+- [ ] C `DocumentChecklist.js`: derive `pendingDocs` from `docs.filter(!is_completed)` and render a read-only textarea `#pending-documents-text` (class `pending-docs-text`) below the add-custom row with value:
+      `The following documents are still pending - ` newline then numbered list
+      `1. Optional - <label>: <description>` (optional prefix only for optional docs; fallback `Please provide this document.` when description missing); if none pending, `None`.
+- [ ] Add `.pending-docs-section`, `.pending-docs-label`, `.pending-docs-text` styles to public/immigration.css.
+- [ ] B fixed `handleRemoveDocument` state bug in DocumentChecklist (`setDocs(updatedDocuments)` instead of spreading array into object); C already had this fix.
+- [ ] C `blueprints.js`: add descriptions to every document lacking one (B now has descriptions for all documents across PGWP, Study Permit, Visitor Visa, Super Visa, Spousal, Inland, Outland, Express Entry).

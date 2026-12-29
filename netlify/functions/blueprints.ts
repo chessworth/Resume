@@ -48,7 +48,7 @@ export interface FileBlueprint {
 export const BLUEPRINTS: Record<string, FileBlueprint> = {
   PGWP: {
     documents: [
-      { label: "Digital Photo", category: "required" },
+      { label: "Digital Photo", category: "required" , description: "Digital photo meeting IRCC photo specifications."},
       {
         label: "Passport copy",
         category: "required",
@@ -68,15 +68,16 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
       {
         label: "Graduation Letter / Notice of Graduation",
         category: "required",
+        description: "Official graduation letter or notice of graduation from your school.",
       },
-      { label: "Study Permit or current Work Permit(s)", category: "required" },
+      { label: "Study Permit or current Work Permit(s)", category: "required" , description: "Copy of your current study permit or work permit(s)."},
       {
         label: "Medical Document",
         category: "optional",
         description:
           "Only required if you graduated in health care or are looking to work in the health care stream.",
       },
-      { label: "IELTS / CELPIP / PTE Test Results", category: "optional" },
+      { label: "IELTS / CELPIP / PTE Test Results", category: "optional" , description: "Official English language test results (IELTS, CELPIP, or PTE)."},
     ],
     tasks: [
       {
@@ -160,14 +161,14 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
   },
   "Study Permit": {
     documents: [
-      { label: "Letter of Acceptance from DLI", category: "required" },
-      { label: "Proof of Financial Support", category: "required" },
-      { label: "Passport", category: "required" },
-      { label: "IMM 1344: Application to Sponsor", category: "required" },
-      { label: "IMM 5285: Relationship Questionnaire", category: "required" },
-      { label: "Marriage Certificate", category: "required" },
-      { label: "Joint Bank Account Statements", category: "optional" },
-      { label: "Letters of Support from Family", category: "optional" },
+      { label: "Letter of Acceptance from DLI", category: "required" , description: "Official letter of acceptance from a designated learning institution."},
+      { label: "Proof of Financial Support", category: "required" , description: "Proof that you have sufficient funds."},
+      { label: "Passport", category: "required" , description: "Copy of your valid passport (all used pages)."},
+      { label: "IMM 1344: Application to Sponsor", category: "required" , description: "Completed IMM 1344 Application to Sponsor form, if applicable."},
+      { label: "IMM 5285: Relationship Questionnaire", category: "required" , description: "Completed IMM 5285 Relationship Questionnaire, if applicable."},
+      { label: "Marriage Certificate", category: "required" , description: "Copy of marriage certificate, if applicable."},
+      { label: "Joint Bank Account Statements", category: "optional" , description: "Joint bank account statements, if applicable."},
+      { label: "Letters of Support from Family", category: "optional" , description: "Letters of support from family or friends, if applicable."},
     ],
     tasks: [
       {
@@ -193,12 +194,12 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
   },
   "Visitor Visa": {
     documents: [
-      { label: "Passport", category: "required" },
-      { label: "IMM 1344: Application to Sponsor", category: "required" },
-      { label: "IMM 5285: Relationship Questionnaire", category: "required" },
-      { label: "Marriage Certificate", category: "required" },
-      { label: "Joint Bank Account Statements", category: "optional" },
-      { label: "Letters of Support from Family", category: "optional" },
+      { label: "Passport", category: "required" , description: "Copy of your valid passport (all used pages)."},
+      { label: "IMM 1344: Application to Sponsor", category: "required" , description: "Completed IMM 1344 Application to Sponsor form, if applicable."},
+      { label: "IMM 5285: Relationship Questionnaire", category: "required" , description: "Completed IMM 5285 Relationship Questionnaire, if applicable."},
+      { label: "Marriage Certificate", category: "required" , description: "Copy of marriage certificate, if applicable."},
+      { label: "Joint Bank Account Statements", category: "optional" , description: "Joint bank account statements, if applicable."},
+      { label: "Letters of Support from Family", category: "optional" , description: "Letters of support from family or friends, if applicable."},
     ],
     tasks: [
       {
@@ -224,12 +225,12 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
   },
   "Super Visa": {
     documents: [
-      { label: "Passport", category: "required" },
-      { label: "IMM 1344: Application to Sponsor", category: "required" },
-      { label: "IMM 5285: Relationship Questionnaire", category: "required" },
-      { label: "Marriage Certificate", category: "required" },
-      { label: "Joint Bank Account Statements", category: "optional" },
-      { label: "Letters of Support from Family", category: "optional" },
+      { label: "Passport", category: "required" , description: "Copy of your valid passport (all used pages)."},
+      { label: "IMM 1344: Application to Sponsor", category: "required" , description: "Completed IMM 1344 Application to Sponsor form, if applicable."},
+      { label: "IMM 5285: Relationship Questionnaire", category: "required" , description: "Completed IMM 5285 Relationship Questionnaire, if applicable."},
+      { label: "Marriage Certificate", category: "required" , description: "Copy of marriage certificate, if applicable."},
+      { label: "Joint Bank Account Statements", category: "optional" , description: "Joint bank account statements, if applicable."},
+      { label: "Letters of Support from Family", category: "optional" , description: "Letters of support from family or friends, if applicable."},
     ],
     tasks: [
       {
@@ -262,7 +263,7 @@ export const BLUEPRINTS: Record<string, FileBlueprint> = {
         category: "required",
         description: "All used pages.",
       },
-      { label: "Marriage Certificate", category: "required" },
+      { label: "Marriage Certificate", category: "required" , description: "Copy of marriage certificate, if applicable."},
       {
         label: "Proof of Communication",
         category: "required",
@@ -700,14 +701,17 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "Sponsor - Status in Canada (PR Card or Canadian Passport)",
         category: "required",
+        description: "Proof of PR status or Canadian citizenship (PR Card or Canadian passport).",
       },
       {
         label: "Sponsor - Source of Income (Notice of Assessment and current Job letter)",
         category: "required",
+        description: "Notice of Assessment and current job letter.",
       },
       {
         label: "Applicant - Copy of all used pages of passport",
         category: "required",
+        description: "Copy of all used pages of the applicant's passport.",
       },
       {
         label: "Applicant - Proof of Status in Canada",
@@ -717,14 +721,17 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "Applicant - Birth Certificate (English translated)",
         category: "required",
+        description: "Birth certificate with English translation, if needed.",
       },
       {
         label: "Applicant - National identity document / Utility Bill / Driving License / UK BRP",
         category: "required",
+        description: "National identity document, utility bill, driving license, or UK BRP.",
       },
       {
         label: "Marriage Certificate (Canadian or foreign)",
         category: "required",
+        description: "Canadian or foreign marriage certificate.",
       },
       {
         label: "Applicant - Police Certificate",
@@ -734,6 +741,7 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "Applicant - Photos (50 mm x 70 mm, prefer digital)",
         category: "required",
+        description: "Applicant photos, 50 mm x 70 mm, digital preferred.",
       },
       {
         label: "Proof of Contact",
@@ -811,6 +819,7 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "ID of Non-Accompanying Parent (with signature)",
         category: "optional",
+        description: "Signed ID of the non-accompanying parent.",
       },
       {
         label: "Custody or Court Documents",
@@ -838,26 +847,32 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "Sponsor - Status in Canada (PR Card or Canadian Passport)",
         category: "required",
+        description: "Proof of PR status or Canadian citizenship (PR Card or Canadian passport).",
       },
       {
         label: "Sponsor - Source of Income (Notice of Assessment and current Job letter)",
         category: "required",
+        description: "Notice of Assessment and current job letter.",
       },
       {
         label: "Applicant - Copy of all used pages of passport",
         category: "required",
+        description: "Copy of all used pages of the applicant's passport.",
       },
       {
         label: "Applicant - Birth Certificate (English translated)",
         category: "required",
+        description: "Birth certificate with English translation, if needed.",
       },
       {
         label: "Applicant - National identity document / Utility Bill / Driving License / UK BRP",
         category: "required",
+        description: "National identity document, utility bill, driving license, or UK BRP.",
       },
       {
         label: "Marriage Certificate (Canadian or foreign)",
         category: "required",
+        description: "Canadian or foreign marriage certificate.",
       },
       {
         label: "Applicant - Police Certificate",
@@ -867,6 +882,7 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "Applicant - Photos (50 mm x 70 mm, prefer digital)",
         category: "required",
+        description: "Applicant photos, 50 mm x 70 mm, digital preferred.",
       },
       {
         label: "Proof of Contact",
@@ -944,6 +960,7 @@ const SPOUSAL_INLAND_DOCUMENTS: BlueprintItem[] = [
       {
         label: "ID of Non-Accompanying Parent (with signature)",
         category: "optional",
+        description: "Signed ID of the non-accompanying parent.",
       },
       {
         label: "Custody or Court Documents",
