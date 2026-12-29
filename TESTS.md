@@ -59,8 +59,8 @@ started, so they have no test entries yet.
 
 | 28 | Verified native Chromium `<input type="date">` clipboard paste behavior (8-digit, ISO, locale, backslash-date strings) — paste is blocked; IRCC forms expect YYYY-MM-DD, so admin copies ISO (`YYYY-MM-DD` full date / `YYYY-MM` month-year) | (verification only; no code) | Done — tested in Chromium 158 via CDP clipboard/keystroke; web search confirms Chrome date input blocks paste | N/A | Do not use 8-digit format; use YYYY-MM-DD. |
 
-| 29 | Spousal document checklist updated from Procedure Detail & Checklist_2026 PDF for both Inland (27 docs) and Outland (26 docs): all PDF items incl. sponsor status/income, relationship photos, proof of contact/financial support/letters/social media, conditional divorce/death/IMM5604/custody/adoption docs; Inland contact optional + joint-ownership/status docs; Outland contact required + sponsor visits | `blueprints.ts` | Done — tsc/esbuild compile; doc counts and condition variants verified | TODO | Legacy `Spousal Sponsorship` key now uses Inland list. |
-| 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | TODO | Existing legacy files unaffected. |
+| 29 | Spousal document checklist updated from Procedure Detail & Checklist_2026 PDF for both Inland (27 docs) and Outland (26 docs): all PDF items incl. sponsor status/income, relationship photos, proof of contact/financial support/letters/social media, conditional divorce/death/IMM5604/custody/adoption docs; Inland contact optional + joint-ownership/status docs; Outland contact required + sponsor visits | `blueprints.ts` | Done — tsc/esbuild compile; doc counts and condition variants verified | Done | Legacy `Spousal Sponsorship` key now uses Inland list. |
+| 30 | Inland/Outland selectable: FileType union adds Spousal Sponsorship - Inland / - Outland; New File modal replaces single Spousal option with both (default Inland) | `types.ts`, `NewFileModal.tsx` | Done — tsc clean; modal compiles | Done | Existing legacy files unaffected. |
 
 ## Deployed dev test run — 2026-12-29 13:25 local
 
@@ -131,3 +131,16 @@ Verified automatically:
 - Saved alternative formats raw via get-public-form (`addr_from: 15\06\2024`, `addr_to: 2024\07`, `hist_from: 06/2024`, `edu_from: 06/2015`, `edu_to: 2019\05`).
 - Admin FileDetail displays normalized values: address `2024-06-15` / `2024-07`; history `2024-06` / `2024-06-15`; education `2015-06` / `2019-05`.
 - New SP3 sections and Meeting Family & Friends repeater still render/save correctly.
+
+## Deployed dev test run — 2026-12-29 14:35 local
+
+Environment: https://resumeg.netlify.app (bundle `index-DAqTDlYI.js`).
+Test records:
+- `TEST Hermes SP Inland 143211` — id `0cac0eae-13da-4ffb-a673-a9900c0dc8dc`, token `6b57d0ae-13b6-4626-bc44-00089f92775a` (27 docs: 14 required, 13 optional)
+- `TEST Hermes SP Outland 143211` — id `cf72d26e-ae5d-441a-8d65-7de3d7905dad` (26 docs: 14 required, 12 optional)
+
+Verified automatically:
+- New File modal select options include `Spousal Sponsorship - Inland` and `Spousal Sponsorship - Outland`; default is Inland; no single generic option remains.
+- API create-file with each type generates the expected checklists; Inland has Applicant Proof of Status in Canada + Proof of joint ownership/rental agreement + Proof of Contact (optional); Outland has Proof of Contact (required) + Proof of Sponsor Visits, and omits Canada-specific proof-of-status/joint-ownership docs. Both include all shared PDF items and 8 conditional items.
+- Inland client intake UI renders 27 checklist items including Proof of Contact and joint ownership.
+- Dashboard displays the new file type labels (`SPOUSAL SPONSORSHIP - INLAND/OUTLAND`).
