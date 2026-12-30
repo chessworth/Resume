@@ -309,14 +309,21 @@ const ClientIntake: React.FC = () => {
       (required && !isAnswerPresent(value) ? 'This field is required.' : null);
     const inputStyle: React.CSSProperties | undefined = compact ? { width: '100%', padding: '8px' } : undefined;
     const cls = compact ? 'runner-input' : undefined;
+    const effectiveType =
+      field.type ||
+      (field.id === 'ceremony_guests'
+        ? 'number'
+        : field.id === 'extra_friend_met_other'
+          ? 'boolean'
+          : 'text');
     let control: React.ReactNode = null;
 
-    switch (field.type) {
+    switch (effectiveType) {
       case 'text':
       case 'email':
         control = (
           <input
-            type={field.type}
+            type={effectiveType}
             className={cls}
             style={inputStyle}
             value={(value as string) || ''}
@@ -405,7 +412,17 @@ const ClientIntake: React.FC = () => {
         );
         break;
       default:
-        control = null;
+        control = (
+          <input
+            type="text"
+            className={cls}
+            style={inputStyle}
+            value={(value as string) || ''}
+            placeholder={field.placeholder}
+            aria-invalid={!!error}
+            onChange={(e) => onChange(e.target.value)}
+          />
+        );
     }
 
     return (
