@@ -274,3 +274,9 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [ ] Update C `mappings/imm1344.ts` (when PDF forms are ported) to map structured sponsor fields into both mailing (`q1/AddressRow1..2`) and residential (`q2/ResidentialAddressRow1..2`) blocks, set `SameAsMailingIndicator=Y`, map `Canada` → country code `511` and Canadian province abbreviations/names → LOV codes (ON `06`, etc.), and retain legacy `current_address` → street fallback.
 - [ ] C mapping remains pending with the PDF port; existing prod files retain old stored `current_address` and use the legacy fallback.
 
+
+## 15. Repeater subfield input fallback (B → C)
+
+- [x] B `ClientIntake.tsx`: if a stored repeater subfield has a missing/unrecognized `type`, infer `ceremony_guests` → `number`, `extra_friend_met_other` → `boolean`, otherwise fall back to a text input instead of rendering no control.
+- [x] Ported to C `src/components/immigration/ClientIntake.js` in b5061bb.
+
