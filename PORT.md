@@ -280,3 +280,9 @@ Based on `Procedure Detail & Checklist_2026.pdf`.
 - [x] B `ClientIntake.tsx`: if a stored repeater subfield has a missing/unrecognized `type`, infer `ceremony_guests` → `number`, `extra_friend_met_other` → `boolean`, otherwise fall back to a text input instead of rendering no control.
 - [x] Ported to C `src/components/immigration/ClientIntake.js` in b5061bb.
 
+
+## 16. Vercel Node runtime pin (C production deployment)
+
+- [x] Add `"engines": { "node": "24.x" }` to C `package.json` (e73df98) so Vercel overrides the deprecated Node 20 project setting. Vercel supports 22/24/26; Next 12.1.6 builds cleanly on Node 24 but fails on Node 26 in bundled jsonwebtoken.
+- [ ] Merge the two commits after PR #5 (b5061bb fallback inputs + e73df98 Node pin) into gurkiratz/6ix-city-immigration main; PR #5 merged only through c76a986.
+

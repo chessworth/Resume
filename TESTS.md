@@ -84,6 +84,9 @@ started, so they have no test entries yet.
 
 || 43 | Repeater subfield input fallback: stored subfields with missing/invalid `type` now infer `ceremony_guests` (number), `extra_friend_met_other` (boolean), or fall back to a text input instead of rendering label-only | `ClientIntake.tsx`, C `ClientIntake.js` | Done — tsc clean; C esbuild parse clean | Done — deployed dev bundle `index-o5CtteIg.js`: temporarily stripped `type` from SP8 stored subfields; both number and Yes/No selects still rendered, then restored original sections | Ported to C branch c76a986 follow-up b5061bb. |
 
+
+|| 44 | C production Vercel Node runtime pin: added engines.node 24.x; verified C main builds on Node 18/22/24 and fails on Node 26 (Next 12 compiled jsonwebtoken uses removed buffer.SlowBuffer). | C `package.json` (e73df98) | Done — local Next build passes Node 18/22/24; Node 26 fails in `next/dist/compiled/jsonwebtoken` | Pending — Vercel redeploy after new PR merge | Vercel Node 20 is deprecated; do not use Node 26 with Next 12. |
+
 ## Deployed dev test run — 2026-12-29 13:25 local
 
 Environment: https://resumeg.netlify.app (bundle `index-D7oKAwaM.js`).
